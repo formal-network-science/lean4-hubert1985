@@ -130,12 +130,14 @@ theorem sum_relativeWeight (u : S → ι) (hu : ∀ i, 2 ≤ classSize u i) :
 
 /-- **Section 3.1** (`eq12-mean`): the expectation of (12) is `R C`. Every class has at least two
 objects: otherwise a term of (12) is a quotient by 0. -/
-theorem expect_relativeIndex [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
+theorem expect_relativeIndex (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
     (hw : ∀ j, 2 ≤ classSize w j) :
     𝔼 ψ : Equiv.Perm S, relativeIndex u (w ∘ ψ) = Fintype.card ι * Fintype.card κ := by
+  rcases isEmpty_or_nonempty S with hS | ⟨⟨x⟩⟩
+  · have : IsEmpty ι := ⟨fun i => by simpa [classSize] using hu i⟩
+    simp [relativeIndex]
   simp only [← equation12]
   rw [expect_crossProduct, sum_relativeWeight u hu, sum_relativeWeight w hw]
-  obtain ⟨x⟩ := ‹Nonempty S›
   have h0 : classSize u (u x) ≤ Fintype.card S := card_le_univ _
   have h1 : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast (hu (u x)).trans h0
   have h2 : (Fintype.card S : ℝ) - 1 ≠ 0 := by linarith
@@ -148,7 +150,7 @@ theorem expect_relativeIndex [Nonempty S] (u : S → ι) (w : S → κ) (hu : �
 /-- **Section 3.1** (`eq12-bound`), the adjusted measure: (12) corrected for chance as an analogue
 of (5), with the bound `B = (1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j}
 (n_{.j} - 1)))`, is `((12) - R C) / (B - R C)`. -/
-theorem corrected_relativeIndex [Nonempty S] (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
+theorem corrected_relativeIndex (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
     (hu : ∀ i, 2 ≤ classSize u i) (hw : ∀ j, 2 ≤ classSize w j) (B : ℝ) :
     corrected (relativeIndex u (w ∘ ψ₀)) B (𝔼 ψ : Equiv.Perm S, relativeIndex u (w ∘ ψ)) =
       (relativeIndex u (w ∘ ψ₀) - Fintype.card ι * Fintype.card κ) /
@@ -230,14 +232,24 @@ theorem expect_equation16 (u : S → ι) (w : S → κ) (hu : Function.Surjectiv
 
 /-- **Section 3.3** (`sec3.3-linear`): the expectation of the chi-square statistic is
 `n (R - 1) (C - 1) / (n - 1)`. -/
-theorem expect_chiSquare (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ)
+theorem expect_chiSquare (u : S → ι) (w : S → κ)
     (hu : Function.Surjective u) (hw : Function.Surjective w) :
     𝔼 ψ : Equiv.Perm S, chiSquare u (w ∘ ψ) =
       Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) /
         (Fintype.card S - 1) := by
-  have : Nonempty S := Fintype.card_pos_iff.mp (by omega)
-  have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
-  have h2 : (Fintype.card S : ℝ) - 1 ≠ 0 := by linarith
+  rcases isEmpty_or_nonempty S with hS | hS
+  · have : IsEmpty ι := ⟨fun i => hS.elim (hu i).choose⟩
+    simp [chiSquare]
+  by_cases h2 : (Fintype.card S : ℝ) - 1 = 0
+  · have h1 : Fintype.card S = 1 := by exact_mod_cast sub_eq_zero.mp h2
+    have h3 : Subsingleton S := Fintype.card_le_one_iff_subsingleton.mp h1.le
+    have h4 : Fintype.card κ = 1 := le_antisymm (h1 ▸ Fintype.card_le_of_surjective w hw)
+      (Fintype.card_pos_iff.mpr (hS.map w))
+    have h5 : ∀ ψ, crossProduct (proximity u (reciprocalWeight u))
+        (proximity w (reciprocalWeightNe w)) ψ = 0 := fun ψ =>
+      sum_eq_zero fun r _ => sum_eq_zero fun s _ => by
+        rw [proximity, ite_eq_left (Subsingleton.elim r s), zero_mul]
+    simp [equation15 u w _ hw, h2, h4, h5]
   simp only [equation15 u w _ hw, expect_add_distrib, Fintype.expect_const, ← mul_expect]
   rw [expect_equation14 u w hu hw]
   field_simp

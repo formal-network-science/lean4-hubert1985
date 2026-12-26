@@ -312,7 +312,7 @@ theorem equation3 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
 
 /-- **Eq. (5)**: the adjusted Rand index is Rand's index in the form (4), with the maximum index 1.
 It is bounded above by 1, and its expectation is 0. -/
-theorem equation5 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation5 (u : S → ι) (v : S → κ) :
     corrected (agreements u v / numPairs S) 1
         (nullMean u v fun u' v' => agreements u' v' / numPairs S) = adjustedRand u v ∧
       adjustedRand u v ≤ 1 ∧ nullMean u v adjustedRand = 0 := by
@@ -344,7 +344,7 @@ theorem equation7 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
 
 /-- Section 2.2: the value (6) of Morey and Agresti for this expectation is less than (7), exactly
 when each partition has at least two classes, and the difference. -/
-theorem equation7_sub_equation6 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation7_sub_equation6 (u : S → ι) (v : S → κ) :
     nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) -
         ∑ i, ∑ j, (classSize u i : ℝ) ^ 2 * (classSize v j : ℝ) ^ 2 / (Fintype.card S : ℝ) ^ 2 =
       1 / ((Fintype.card S : ℝ) ^ 2 * (Fintype.card S - 1)) *
@@ -439,7 +439,7 @@ theorem expect_crossProduct (u : S → ι) (w : S → κ) (p : ι → ι → ℝ
 /-- Section 3.1: the expectation of the index (12) is `R C`, for the `R` classes of `U` and the `C`
 classes of `V`. Every class has at least two objects: otherwise a term of (12) is a quotient by 0.
 -/
-theorem expect_equation12 [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
+theorem expect_equation12 (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
     (hw : ∀ j, 2 ≤ classSize w j) :
     𝔼 ψ : Equiv.Perm S, ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) /
         ((classSize u i : ℝ) * (classSize u i - 1) * (classSize w j * (classSize w j - 1)) /
@@ -447,7 +447,7 @@ theorem expect_equation12 [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i
   sorry
 
 /-- Section 3.3: the expectation of the chi-square statistic. -/
-theorem expect_chiSquare (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ)
+theorem expect_chiSquare (u : S → ι) (w : S → κ)
     (hu : Function.Surjective u) (hw : Function.Surjective w) :
     𝔼 ψ : Equiv.Perm S, chiSquare u (w ∘ ψ) =
       Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) /
@@ -476,7 +476,7 @@ theorem equation19 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
 
 /-- **Eq. (20)**: the form of (19) that compares with the numerator of the adjusted Rand index, Eq.
 (21). -/
-theorem equation20 (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
+theorem equation20 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (con (proximity u same) (proximity w same) ψ : ℝ) -
         dis (proximity u same) (proximity w same) ψ =
       4 * ((Fintype.card S : ℝ) - 1) * ∑ i, ∑ j, (((cell u (w ∘ ψ) i j).choose 2 : ℝ) -

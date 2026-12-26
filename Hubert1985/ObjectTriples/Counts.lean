@@ -352,12 +352,22 @@ theorem con_sub_dis_law (u : S → ι) (w : S → κ) (G : ℝ → ℝ) :
 
 /-- **Eq. (20)** (`eq20`): (19) in terms of object pairs, `Con - Dis = 4 (n - 1) ∑ (C(n_{ij}, 2) -
 C(n_{i.}, 2) C(n_{.j}, 2) / C(n, 2) · n_{ij} / (n_{i.} n_{.j} / n))`. -/
-theorem equation20 (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
+theorem equation20 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (con (proximity u same) (proximity w same) ψ : ℝ) -
         dis (proximity u same) (proximity w same) ψ =
       4 * ((Fintype.card S : ℝ) - 1) * ∑ i, ∑ j, (((cell u (w ∘ ψ) i j).choose 2 : ℝ) -
         ((classSize u i).choose 2 : ℝ) * (classSize w j).choose 2 / (Fintype.card S).choose 2 *
           (cell u (w ∘ ψ) i j / ((classSize u i : ℝ) * classSize w j / Fintype.card S))) := by
+  by_cases hn : 2 ≤ Fintype.card S
+  swap
+  · have h0 : triples S = ∅ := by
+      refine eq_empty_of_forall_notMem fun t ht => ?_
+      exact hn (Fintype.one_lt_card_iff.mpr ⟨t.1, t.2.1, (mem_triples.mp ht).1⟩)
+    have h1 : ∀ i j, (cell u (w ∘ ψ) i j).choose 2 = 0 := fun i j =>
+      Nat.choose_eq_zero_of_lt (lt_of_le_of_lt (card_le_univ _) (by omega))
+    have h2 : ∀ i, (classSize u i).choose 2 = 0 := fun i =>
+      Nat.choose_eq_zero_of_lt (lt_of_le_of_lt (card_le_univ _) (by omega))
+    simp [con, dis, h0, h1, h2]
   have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
   have h1 : (Fintype.card S : ℝ) ≠ 0 := by positivity
   have h2 : (Fintype.card S : ℝ) - 1 ≠ 0 := by linarith

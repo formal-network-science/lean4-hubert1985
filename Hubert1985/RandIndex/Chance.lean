@@ -137,16 +137,22 @@ theorem corrected_linear {c : ℝ} (hc : c ≠ 0) (d index maximum expected : �
 
 /-- **Eq. (5)** (`eq5`): the adjusted Rand index is Rand's index corrected for chance, with the
 maximum index 1. -/
-theorem equation5 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation5 (u : S → ι) (v : S → κ) :
     corrected (agreements u v / numPairs S) 1
       (nullMean u v fun u' v' => agreements u' v' / numPairs S) = adjustedRand u v := by
-  have hN := (numPairs_pos hn).ne'
-  have h : adjustedRand u v = _ :=
-    (mul_div_mul_left _ _ (div_ne_zero two_ne_zero hN)).symm
-  rw [equation3 hn, equation1_choose, h, corrected]
-  congr 1
-  · field_simp; ring
-  · field_simp; ring
+  by_cases hn : 2 ≤ Fintype.card S
+  · have hN := (numPairs_pos hn).ne'
+    have h : adjustedRand u v = _ :=
+      (mul_div_mul_left _ _ (div_ne_zero two_ne_zero hN)).symm
+    rw [equation3 hn, equation1_choose, h, corrected]
+    congr 1
+    · field_simp; ring
+    · field_simp; ring
+  · have h0 := numPairs_eq_zero hn
+    have h1 : within u = 0 := le_antisymm (h0 ▸ within_le_numPairs u) (within_nonneg u)
+    have h2 : within v = 0 := le_antisymm (h0 ▸ within_le_numPairs v) (within_nonneg v)
+    simp only [h0, div_zero, nullMean_const, corrected, adjustedRand, h1, h2]
+    norm_num
 
 /-- **Eq. (5)** (`eq5`): the adjusted Rand index is the number of object pairs of type (i) corrected
 for chance, with the bound `(∑ C(n_{i.}, 2) + ∑ C(n_{.j}, 2)) / 2` as the maximum index. -/
@@ -244,22 +250,15 @@ end Bounds
 index. -/
 theorem adjustedRand_le_one (u : S → ι) (v : S → κ) :
     adjustedRand u v ≤ 1 := by
-  by_cases hn : 2 ≤ Fintype.card S
-  · have h1 : ∀ (u' : S → ι) (v' : S → κ), (agreements u' v' : ℝ) / numPairs S ≤ 1 := fun u' v' =>
-      div_le_one_of_le₀ (agreements_le_numPairs u' v') numPairs_nonneg
-    have h2 : (nullMean u v fun u' v' => agreements u' v' / numPairs S) ≤ 1 :=
-      expect_le (nullModel_nonempty u v) fun x _ => h1 x.1 x.2
-    rw [← equation5 hn]
-    rcases h2.lt_or_eq with h | h
-    · exact corrected_le_one (h1 u v) h
-    · rw [corrected, h, sub_self, div_zero]
-      exact zero_le_one
-  · have h0 : numPairs S = 0 := by
-      rw [numPairs, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
-    have h1 : within u = 0 := le_antisymm (h0 ▸ within_le_numPairs u) (within_nonneg u)
-    have h2 : within v = 0 := le_antisymm (h0 ▸ within_le_numPairs v) (within_nonneg v)
-    rw [adjustedRand, h1, h2]
-    simp
+  have h1 : ∀ (u' : S → ι) (v' : S → κ), (agreements u' v' : ℝ) / numPairs S ≤ 1 := fun u' v' =>
+    div_le_one_of_le₀ (agreements_le_numPairs u' v') numPairs_nonneg
+  have h2 : (nullMean u v fun u' v' => agreements u' v' / numPairs S) ≤ 1 :=
+    expect_le (nullModel_nonempty u v) fun x _ => h1 x.1 x.2
+  rw [← equation5]
+  rcases h2.lt_or_eq with h | h
+  · exact corrected_le_one (h1 u v) h
+  · rw [corrected, h, sub_self, div_zero]
+    exact zero_le_one
 
 /-- **Eq. (5)** (`eq5`): the expectation of the adjusted Rand index is 0. -/
 theorem nullMean_adjustedRand (u : S → ι) (v : S → κ) : nullMean u v adjustedRand = 0 := by

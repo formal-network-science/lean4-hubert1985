@@ -75,11 +75,11 @@ theorem equation3 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
 
 /-- **Eq. (5)**: the adjusted Rand index is Rand's index in the form (4), with the maximum index 1.
 It is bounded above by 1, and its expectation is 0. -/
-theorem equation5 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation5 (u : S → ι) (v : S → κ) :
     corrected (agreements u v / numPairs S) 1
         (nullMean u v fun u' v' => agreements u' v' / numPairs S) = adjustedRand u v ∧
       adjustedRand u v ≤ 1 ∧ nullMean u v adjustedRand = 0 :=
-  ⟨Hubert1985.equation5 hn u v, adjustedRand_le_one u v, nullMean_adjustedRand u v⟩
+  ⟨Hubert1985.equation5 u v, adjustedRand_le_one u v, nullMean_adjustedRand u v⟩
 
 /-- Section 2.1: with a raw index based on the pairs of types (iii) and (iv), and the minimum index
 0 in place of the maximum, the form (4) is (5) for `D`, the pairs of both types. For the pairs of
@@ -107,7 +107,7 @@ theorem equation7 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
 
 /-- Section 2.2: the value (6) of Morey and Agresti for this expectation is less than (7), exactly
 when each partition has at least two classes, and the difference. -/
-theorem equation7_sub_equation6 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation7_sub_equation6 (u : S → ι) (v : S → κ) :
     nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) -
         ∑ i, ∑ j, (classSize u i : ℝ) ^ 2 * (classSize v j : ℝ) ^ 2 / (Fintype.card S : ℝ) ^ 2 =
       1 / ((Fintype.card S : ℝ) ^ 2 * (Fintype.card S - 1)) *
@@ -116,7 +116,7 @@ theorem equation7_sub_equation6 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : 
     (∑ i, ∑ j, (classSize u i : ℝ) ^ 2 * (classSize v j : ℝ) ^ 2 / (Fintype.card S : ℝ) ^ 2 <
         nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) ↔
       (∃ x y, u x ≠ u y) ∧ ∃ x y, v x ≠ v y) :=
-  ⟨Hubert1985.equation7_sub_equation6 hn u v, equation6_lt_equation7_iff hn u v⟩
+  ⟨Hubert1985.equation7_sub_equation6 u v, equation6_lt_equation7_iff u v⟩
 
 /-- **Table 3**: Rand's index, its expectation from (3) and the adjusted Rand index for the example
 of Rand (1971). -/
@@ -202,7 +202,7 @@ theorem expect_crossProduct (u : S → ι) (w : S → κ) (p : ι → ι → ℝ
 /-- Section 3.1: the expectation of the index (12) is `R C`, for the `R` classes of `U` and the `C`
 classes of `V`. Every class has at least two objects: otherwise a term of (12) is a quotient by 0.
 -/
-theorem expect_equation12 [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
+theorem expect_equation12 (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
     (hw : ∀ j, 2 ≤ classSize w j) :
     𝔼 ψ : Equiv.Perm S, ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) /
         ((classSize u i : ℝ) * (classSize u i - 1) * (classSize w j * (classSize w j - 1)) /
@@ -212,12 +212,12 @@ theorem expect_equation12 [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i
   exact h
 
 /-- Section 3.3: the expectation of the chi-square statistic. -/
-theorem expect_chiSquare (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ)
+theorem expect_chiSquare (u : S → ι) (w : S → κ)
     (hu : Function.Surjective u) (hw : Function.Surjective w) :
     𝔼 ψ : Equiv.Perm S, chiSquare u (w ∘ ψ) =
       Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) /
         (Fintype.card S - 1) :=
-  Hubert1985.expect_chiSquare hn u w hu hw
+  Hubert1985.expect_chiSquare u w hu hw
 
 /-- Section 3.3: the expectation of the Goodman-Kruskal statistic `τ_b`. -/
 theorem expect_tauB (u : S → ι) (w : S → κ) (hu : Function.Surjective u) (hw : ∃ x y, w x ≠ w y) :
@@ -241,13 +241,13 @@ theorem equation19 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
 
 /-- **Eq. (20)**: the form of (19) that compares with the numerator of the adjusted Rand index, Eq.
 (21). -/
-theorem equation20 (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
+theorem equation20 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (con (proximity u same) (proximity w same) ψ : ℝ) -
         dis (proximity u same) (proximity w same) ψ =
       4 * ((Fintype.card S : ℝ) - 1) * ∑ i, ∑ j, (((cell u (w ∘ ψ) i j).choose 2 : ℝ) -
         ((classSize u i).choose 2 : ℝ) * (classSize w j).choose 2 / (Fintype.card S).choose 2 *
           (cell u (w ∘ ψ) i j / ((classSize u i : ℝ) * classSize w j / Fintype.card S))) :=
-  Hubert1985.equation20 hn u w ψ
+  Hubert1985.equation20 u w ψ
 
 /-- Section 4.1: `Con - Dis` has the expectation 0, for all proximity matrices `P` and `Q`. -/
 theorem expect_con_sub_dis (P Q : S → S → ℝ) :

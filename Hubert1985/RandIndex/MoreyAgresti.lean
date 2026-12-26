@@ -54,18 +54,39 @@ theorem equation7 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
 
 /-- **Section 2.2** (`eq7-eq6`): the difference of (7) and (6) is
 `(n² - ∑ n_{i.}²) (n² - ∑ n_{.j}²) / (n² (n - 1))`. -/
-theorem equation7_sub_equation6 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation7_sub_equation6 (u : S → ι) (v : S → κ) :
     nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) - moreyAgresti u v =
       1 / ((Fintype.card S : ℝ) ^ 2 * (Fintype.card S - 1)) *
         (((Fintype.card S : ℝ) ^ 2 - ∑ i, (classSize u i : ℝ) ^ 2) *
           ((Fintype.card S : ℝ) ^ 2 - ∑ j, (classSize v j : ℝ) ^ 2)) := by
-  have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
-  have h1 : (Fintype.card S : ℝ) ≠ 0 := by positivity
-  have h2 : (Fintype.card S : ℝ) - 1 ≠ 0 := by linarith
-  rw [equation7 hn, moreyAgresti_eq]
-  simp only [← sum_div, ← sum_mul_sum]
-  field_simp
-  ring
+  by_cases hn : 2 ≤ Fintype.card S
+  · have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
+    have h1 : (Fintype.card S : ℝ) ≠ 0 := by positivity
+    have h2 : (Fintype.card S : ℝ) - 1 ≠ 0 := by linarith
+    rw [equation7 hn, moreyAgresti_eq]
+    simp only [← sum_div, ← sum_mul_sum]
+    field_simp
+    ring
+  · have h0 := numPairs_eq_zero hn
+    have hu : ∑ i, (classSize u i : ℝ) ^ 2 = (Fintype.card S : ℝ) ^ 2 := by
+      have h1 : within u = 0 := le_antisymm (h0 ▸ within_le_numPairs u) (within_nonneg u)
+      rw [within_eq] at h1
+      rw [numPairs_eq] at h0
+      linarith
+    have hv : ∑ j, (classSize v j : ℝ) ^ 2 = (Fintype.card S : ℝ) ^ 2 := by
+      have h1 : within v = 0 := le_antisymm (h0 ▸ within_le_numPairs v) (within_nonneg v)
+      rw [within_eq] at h1
+      rw [numPairs_eq] at h0
+      linarith
+    have hT : ∀ (u' : S → ι) (v' : S → κ),
+        ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2 = (Fintype.card S : ℝ) := fun u' v' => by
+      have h1 : withinBoth u' v' = 0 := le_antisymm
+        ((withinBoth_le_left u' v').trans (h0 ▸ within_le_numPairs u')) (withinBoth_nonneg u' v')
+      rw [withinBoth_eq] at h1
+      linarith
+    simp only [hT, nullMean_const, moreyAgresti_eq, hu, hv, sub_self, mul_zero]
+    have h2 : Fintype.card S = 0 ∨ Fintype.card S = 1 := by omega
+    rcases h2 with h2 | h2 <;> simp [h2]
 
 omit [DecidableEq S] [Fintype κ] [DecidableEq κ] in
 /-- `n² - ∑ n_{i.}²` is the number of ordered pairs of objects in different classes. -/
@@ -102,21 +123,32 @@ theorem sq_sub_sum_sq_pos_iff (u : S → ι) :
   rfl
 
 /-- **Section 2.2** (`eq7-eq6`): (7) is at least (6). -/
-theorem equation6_le_equation7 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation6_le_equation7 (u : S → ι) (v : S → κ) :
     moreyAgresti u v ≤ nullMean u v fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2 := by
-  have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
-  rw [← sub_nonneg, equation7_sub_equation6 hn]
-  have h : (0 : ℝ) < Fintype.card S - 1 := by linarith
-  exact mul_nonneg (by positivity) (mul_nonneg (sq_sub_sum_sq_nonneg u) (sq_sub_sum_sq_nonneg v))
+  rw [← sub_nonneg, equation7_sub_equation6]
+  have h : (0 : ℝ) ≤ (Fintype.card S : ℝ) ^ 2 * (Fintype.card S - 1) := by
+    rcases Nat.eq_zero_or_pos (Fintype.card S) with h | h
+    · simp [h]
+    · have : (1 : ℝ) ≤ Fintype.card S := by exact_mod_cast h
+      exact mul_nonneg (sq_nonneg _) (by linarith)
+  exact mul_nonneg (div_nonneg zero_le_one h) (mul_nonneg (sq_sub_sum_sq_nonneg u) (sq_sub_sum_sq_nonneg v))
 
 /-- **Section 2.2** (`eq7-eq6`): (7) is larger than (6), and hence the assertion (6) is false,
 exactly when each of the two partitions has at least two classes. -/
-theorem equation6_lt_equation7_iff (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem equation6_lt_equation7_iff (u : S → ι) (v : S → κ) :
     moreyAgresti u v < nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) ↔
       (∃ x y, u x ≠ u y) ∧ ∃ x y, v x ≠ v y := by
+  by_cases hn : 2 ≤ Fintype.card S
+  swap
+  · have h1 : Subsingleton S := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have h2 : ¬ ∃ x y, u x ≠ u y := fun ⟨x, y, h⟩ => h (congrArg u (Subsingleton.elim x y))
+    have h3 : Fintype.card S = 0 ∨ Fintype.card S = 1 := by omega
+    rw [← sub_pos, equation7_sub_equation6]
+    simp only [h2, false_and, iff_false, not_lt]
+    rcases h3 with h3 | h3 <;> simp [h3]
   have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
   have h : (0 : ℝ) < Fintype.card S - 1 := by linarith
-  rw [← sub_pos, equation7_sub_equation6 hn, mul_pos_iff_of_pos_left (by positivity),
+  rw [← sub_pos, equation7_sub_equation6, mul_pos_iff_of_pos_left (by positivity),
     ← sq_sub_sum_sq_pos_iff, ← sq_sub_sum_sq_pos_iff]
   constructor
   · intro h'
@@ -138,7 +170,7 @@ theorem equation7_sub_equation6_singletons (hn : 2 ≤ Fintype.card S) :
   have h3 : ∑ i, (classSize (id : S → S) i : ℝ) ^ 2 = Fintype.card S := by
     have : ∀ i : S, classSize (id : S → S) i = 1 := fun i => by simp [classSize, filter_eq']
     simp [this]
-  rw [equation7_sub_equation6 hn, h3]
+  rw [equation7_sub_equation6, h3]
   field_simp
 
 /-! ### The underadjustment -/
@@ -151,10 +183,13 @@ noncomputable def moreyAgrestiRand (u : S → ι) (v : S → κ) : ℝ :=
 
 /-- **Section 2.2** (`underadjustment`): the expected value of Rand's index exceeds that of Morey
 and Agresti by the difference of (7) and (6), divided by `C(n, 2)`. -/
-theorem nullMean_rand_sub_moreyAgrestiRand (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem nullMean_rand_sub_moreyAgrestiRand (u : S → ι) (v : S → κ) :
     nullMean u v (fun u' v' => agreements u' v' / numPairs S) - moreyAgrestiRand u v =
       (nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) - moreyAgresti u v) /
         numPairs S := by
+  by_cases hn : 2 ≤ Fintype.card S
+  swap
+  · simp [numPairs_eq_zero hn, moreyAgrestiRand, nullMean_const]
   have hN := (numPairs_pos hn).ne'
   rw [nullMean_congr u v (g := fun u' v' =>
     (numPairs S)⁻¹ * (∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) +
@@ -166,28 +201,34 @@ theorem nullMean_rand_sub_moreyAgrestiRand (hn : 2 ≤ Fintype.card S) (u : S �
 /-- **Section 2.2** (`underadjustment`): the use of (6) underadjusts for chance. The expected value
 that it subtracts is at most the expectation of Rand's index, and less when each partition has at
 least two classes. -/
-theorem moreyAgrestiRand_le (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem moreyAgrestiRand_le (u : S → ι) (v : S → κ) :
     moreyAgrestiRand u v ≤ nullMean u v fun u' v' => agreements u' v' / numPairs S := by
-  rw [← sub_nonneg, nullMean_rand_sub_moreyAgrestiRand hn]
-  exact div_nonneg (sub_nonneg.mpr (equation6_le_equation7 hn u v)) numPairs_nonneg
+  rw [← sub_nonneg, nullMean_rand_sub_moreyAgrestiRand]
+  exact div_nonneg (sub_nonneg.mpr (equation6_le_equation7 u v)) numPairs_nonneg
 
 /-- **Section 2.2** (`underadjustment`): the expected value of Morey and Agresti is the smaller one
 exactly when each of the two partitions has at least two classes. -/
-theorem moreyAgrestiRand_lt_iff (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
+theorem moreyAgrestiRand_lt_iff (u : S → ι) (v : S → κ) :
     moreyAgrestiRand u v < (nullMean u v fun u' v' => agreements u' v' / numPairs S) ↔
       (∃ x y, u x ≠ u y) ∧ ∃ x y, v x ≠ v y := by
-  rw [← sub_pos, nullMean_rand_sub_moreyAgrestiRand hn, div_pos_iff_of_pos_right (numPairs_pos hn),
-    sub_pos, equation6_lt_equation7_iff hn]
+  by_cases hn : 2 ≤ Fintype.card S
+  swap
+  · have h1 : Subsingleton S := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have h2 : ¬ ∃ x y, u x ≠ u y := fun ⟨x, y, h⟩ => h (congrArg u (Subsingleton.elim x y))
+    rw [← sub_pos, nullMean_rand_sub_moreyAgrestiRand, numPairs_eq_zero hn, div_zero]
+    simp only [h2, false_and, lt_self_iff_false]
+  rw [← sub_pos, nullMean_rand_sub_moreyAgrestiRand, div_pos_iff_of_pos_right (numPairs_pos hn),
+    sub_pos, equation6_lt_equation7_iff]
 
 /-- **Section 2.2** (`underadjustment`): the index of Morey and Agresti is hence at least the
 adjusted Rand index. -/
-theorem adjustedRand_le_moreyAgresti (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ)
+theorem adjustedRand_le_moreyAgresti (u : S → ι) (v : S → κ)
     (h : nullMean u v (fun u' v' => agreements u' v' / numPairs S) < 1) :
     adjustedRand u v ≤ corrected (agreements u v / numPairs S) 1 (moreyAgrestiRand u v) := by
-  have h1 := moreyAgrestiRand_le hn u v
+  have h1 := moreyAgrestiRand_le u v
   have h2 : (agreements u v : ℝ) / numPairs S ≤ 1 :=
     div_le_one_of_le₀ (agreements_le_numPairs u v) numPairs_nonneg
-  rw [← equation5 hn, corrected, corrected, div_le_div_iff₀ (by linarith) (by linarith)]
+  rw [← equation5, corrected, corrected, div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h2)]
 
 /-! ### Table 3 -/
@@ -238,7 +279,7 @@ theorem table3_expected :
 /-- **Table 3** (`table3`): the adjusted Rand index is
 `(9/15 - (8 + 1/5) / 15) / (1 - (8 + 1/5) / 15) = 2/17`. -/
 theorem table3_adjustedRand : adjustedRand table3U table3V = 2 / 17 := by
-  rw [← equation5 (by decide), table3_rand, table3_expected, corrected]; norm_num
+  rw [← equation5, table3_rand, table3_expected, corrected]; norm_num
 
 /-- **Section 2.1** (`eq4-reversed`): for Table 3, the pairs of type (iii) alone, or of type (iv)
 alone, with the minimum index 0 do not give the adjusted Rand index `2/17`: they give `1/6` and

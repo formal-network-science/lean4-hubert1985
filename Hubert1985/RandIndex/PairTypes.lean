@@ -356,6 +356,9 @@ omit [DecidableEq ι] [DecidableEq κ] [Fintype ι] [Fintype κ] in
 theorem numPairs_nonneg : 0 ≤ numPairs S := by rw [numPairs]; positivity
 
 omit [DecidableEq ι] [DecidableEq κ] [Fintype ι] [Fintype κ] in
+theorem numPairs_eq_zero (hn : ¬ 2 ≤ Fintype.card S) : numPairs S = 0 := by
+  rw [numPairs, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
+
 theorem numPairs_pos (hn : 2 ≤ Fintype.card S) : 0 < numPairs S := by
   rw [numPairs]; exact_mod_cast Nat.choose_pos hn
 
