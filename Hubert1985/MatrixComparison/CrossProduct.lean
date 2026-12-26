@@ -1,7 +1,7 @@
 module
 
 public import Hubert1985.RandIndex.PairTypes
-public import Hubert1985.External.FowlkesMallows1983.Moments
+public import Hubert1985.RandIndex.NullModel
 
 /-! # Sections 3.0.1 and 3.1: the cross-product index of two proximity matrices
 

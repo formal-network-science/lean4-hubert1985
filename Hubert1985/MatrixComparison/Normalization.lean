@@ -36,8 +36,8 @@ theorem table_law (u : S → ι) (w : S → κ) (t : ι → κ → ℕ)
     (𝔼 ψ : Equiv.Perm S, if cell u (w ∘ ψ) = t then (1 : ℝ) else 0) =
       (∏ i, ((classSize u i)! : ℝ)) * (∏ j, ((classSize w j)! : ℝ)) /
         ((Fintype.card S)! * ∏ i, ∏ j, ((t i j)! : ℝ)) := by
-  rw [← FowlkesMallows1983.hypergeometric_law u w t hrow hcol,
-    nullMean_eq_expect_perm u w fun c => if c = t then 1 else 0]
+  rw [← nullMean_eq_expect_perm u w fun c => if c = t then 1 else 0]
+  exact External.FowlkesMallows1983.hypergeometric_law u w t hrow hcol
 
 /-- The cross-product index is a function of the contingency table. -/
 theorem crossProduct_congr (u u' : S → ι) (w w' : S → κ) (ψ ψ' : Equiv.Perm S) (p : ι → ι → ℝ)

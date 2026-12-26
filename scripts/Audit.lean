@@ -26,6 +26,7 @@ import all Hubert1985.ObjectTriples.Counts
 import all Hubert1985.ObjectTriples.Normalization
 import all Hubert1985.RandIndex.Chance
 import all Hubert1985.RandIndex.MoreyAgresti
+import all Hubert1985.RandIndex.NullModel
 import all Hubert1985.RandIndex.PairTypes
 import all Hubert1985.RandIndex.Probability
 import all Hubert1985.RandIndex.RawIndices
@@ -82,25 +83,25 @@ general, in `Basic/`, and, in a conditional formalization, the propositions assu
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("Fowlkes, Mallows 1983, the generalized hypergeometric law",
-      ``Hubert1985.FowlkesMallows1983.hypergeometric_law),
+      ``External.FowlkesMallows1983.hypergeometric_law),
    ("Fowlkes, Mallows 1983, the margins",
-      ``Hubert1985.FowlkesMallows1983.margins),
+      ``External.FowlkesMallows1983.margins),
    ("Fowlkes, Mallows 1983, the factorial moments of the cells",
-      ``Hubert1985.FowlkesMallows1983.factorial_moment),
+      ``External.FowlkesMallows1983.factorial_moment),
    ("Fowlkes, Mallows 1983, the mean of T",
-      ``Hubert1985.FowlkesMallows1983.mean_T),
+      ``External.FowlkesMallows1983.mean_T),
    ("Hubert et al. 1985, the mean of the triple index",
-      ``Hubert1985.HubertGolledgeCostanzoGale1985.expect_tripleProduct)]
+      ``External.HubertGolledgeCostanzoGale1985.expect_tripleProduct)]
 
 /-- The paper's claims and the results that it cites, in the order of the paper. The paper numbers
 its equations and its tables only; the labels of the other claims are those of
 `docs/Hubert1985/paper_routes.tsv`. -/
 meta def paperResults : List (String × Name) :=
-  [("fm1983:law", ``Hubert1985.FowlkesMallows1983.hypergeometric_law),
-   ("fm1983:law", ``Hubert1985.FowlkesMallows1983.margins),
-   ("fm1983:moments", ``Hubert1985.FowlkesMallows1983.factorial_moment),
-   ("fm1983:moments", ``Hubert1985.FowlkesMallows1983.mean_T),
-   ("hgcg1985:mean", ``Hubert1985.HubertGolledgeCostanzoGale1985.expect_tripleProduct),
+  [("fm1983:law", ``External.FowlkesMallows1983.hypergeometric_law),
+   ("fm1983:law", ``External.FowlkesMallows1983.margins),
+   ("fm1983:moments", ``External.FowlkesMallows1983.factorial_moment),
+   ("fm1983:moments", ``External.FowlkesMallows1983.mean_T),
+   ("hgcg1985:mean", ``External.HubertGolledgeCostanzoGale1985.expect_tripleProduct),
    ("table1", ``Hubert1985.table1_row),
    ("table1", ``Hubert1985.table1_column),
    ("table1", ``Hubert1985.table1_total),

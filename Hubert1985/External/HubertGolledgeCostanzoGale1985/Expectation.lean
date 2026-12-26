@@ -1,7 +1,7 @@
 module
 
 public import Hubert1985.Basic.GroupTheory.PermExpect
-public import Hubert1985.Defs
+public import Mathlib.Basic.Real.Sign
 
 /-! # The expectation of the triple cross product (Hubert, Golledge, Costanzo and Gale 1985)
 
@@ -18,19 +18,23 @@ last two objects of a triple, which changes the sign of its order information. -
 open Finset
 open scoped BigOperators
 
-namespace Hubert1985.HubertGolledgeCostanzoGale1985
+namespace External.HubertGolledgeCostanzoGale1985
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **Hubert, Golledge, Costanzo, Gale (1985)** (`hgcg1985:mean`): the expectation of `Λ(ψ)` over
-the random permutations `ψ` is 0, for all matrices `P` and `Q`. -/
+/-- **Hubert, Golledge, Costanzo, Gale (1985)** (`hgcg1985:mean`): for all matrices `P` and `Q`, the
+expectation over the random permutations `ψ` of
+`Λ(ψ) = ∑ sign(p_{rs} - p_{rt}) sign(q_{ψ(r)ψ(s)} - q_{ψ(r)ψ(t)})`, the sum over the triples
+`(r, s, t)` of distinct objects, is 0. -/
 theorem expect_tripleProduct (P Q : S → S → ℝ) :
-    𝔼 ψ : Equiv.Perm S, tripleProduct P Q ψ = 0 := by
-  simp only [tripleProduct, expect_sum_comm, ← mul_expect]
-  refine sum_eq_zero fun t ht => ?_
-  obtain ⟨h1, h2, -⟩ := (mem_filter.mp ht).2
-  rw [show (𝔼 ψ : Equiv.Perm S, order Q (mapTriple ψ t)) = 0 from
-    Equiv.Perm.expect_eq_zero_of_antisymm h1 h2 (fun a b c => order Q (a, b, c)) fun a b c => by
-      rw [order, order, ← Real.sign_neg, neg_sub], mul_zero]
+    𝔼 ψ : Equiv.Perm S, ∑ x : S × S × S with x.1 ≠ x.2.1 ∧ x.1 ≠ x.2.2 ∧ x.2.1 ≠ x.2.2,
+      Real.sign (P x.1 x.2.1 - P x.1 x.2.2) *
+        Real.sign (Q (ψ x.1) (ψ x.2.1) - Q (ψ x.1) (ψ x.2.2)) = 0 := by
+  simp only [expect_sum_comm, ← mul_expect]
+  refine sum_eq_zero fun x hx => ?_
+  obtain ⟨h1, h2, -⟩ := (mem_filter.mp hx).2
+  rw [Equiv.Perm.expect_eq_zero_of_antisymm h1 h2
+    (fun a b c => Real.sign (Q a b - Q a c)) fun a b c => by rw [← Real.sign_neg, neg_sub],
+    mul_zero]
 
-end Hubert1985.HubertGolledgeCostanzoGale1985
+end External.HubertGolledgeCostanzoGale1985

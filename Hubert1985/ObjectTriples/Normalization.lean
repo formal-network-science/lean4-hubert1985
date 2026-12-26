@@ -26,7 +26,7 @@ corrected for chance. -/
 theorem expect_con_sub_dis (P Q : S → S → ℝ) :
     𝔼 ψ : Equiv.Perm S, ((con P Q ψ : ℝ) - dis P Q ψ) = 0 := by
   simp only [con_sub_dis]
-  exact HubertGolledgeCostanzoGale1985.expect_tripleProduct P Q
+  exact External.HubertGolledgeCostanzoGale1985.expect_tripleProduct P Q
 
 /-- **Section 4.2** (`sec4.2-corrected`), for an index with the expectation 0, the form (4) is the
 index divided by the bound that stands for the maximum. -/

@@ -1,6 +1,6 @@
 module
 
-public import Hubert1985.External.FowlkesMallows1983.Moments
+public import Hubert1985.RandIndex.NullModel
 public import Mathlib.Algebra.Order.BigOperators.Expect
 
 /-! # Section 2.1: corrections for chance
@@ -49,7 +49,7 @@ theorem equation2 (u : S → ι) (v : S → κ) :
     nullMean u v withinBoth = within u * within v / numPairs S := by
   have hc : ∀ m : ℕ, ((m.descFactorial 2 : ℕ) : ℝ) = 2 * (m.choose 2 : ℝ) := fun m => by
     rw [Nat.descFactorial_eq_factorial_mul_choose]; norm_num
-  have h := FowlkesMallows1983.mean_T u v
+  have h := nullMean_sum_descFactorial u v
   simp only [hc, ← mul_sum] at h
   have h2 := nullMean_linear u v withinBoth 2 0
   simp only [add_zero, withinBoth] at h2
@@ -63,7 +63,7 @@ in its row times the number of objects in its column, divided by `n`. -/
 theorem cell_mean (u : S → ι) (v : S → κ) (i : ι) (j : κ) :
     nullMean u v (fun u' v' => (cell u' v' i j : ℝ)) =
       classSize u i * classSize v j / Fintype.card S := by
-  simpa using FowlkesMallows1983.factorial_moment u v 1 i j
+  simpa using nullMean_descFactorial u v 1 i j
 
 /-- **Section 2.1** (`eq2-cell`): the expected number of object pairs of type (i) attributable to a
 cell, `E(C(n_{ij}, 2)) = C(n_{i.}, 2) C(n_{.j}, 2) / C(n, 2)`. -/
@@ -72,7 +72,7 @@ theorem equation2_cell (u : S → ι) (v : S → κ) (i : ι) (j : κ) :
       ((classSize u i).choose 2 : ℝ) * (classSize v j).choose 2 / (Fintype.card S).choose 2 := by
   have hc : ∀ m : ℕ, ((m.descFactorial 2 : ℕ) : ℝ) = 2 * (m.choose 2 : ℝ) := fun m => by
     rw [Nat.descFactorial_eq_factorial_mul_choose]; norm_num
-  have h := FowlkesMallows1983.factorial_moment u v 2 i j
+  have h := nullMean_descFactorial u v 2 i j
   simp only [hc] at h
   have h2 := nullMean_linear u v (fun u' v' => ((cell u' v' i j).choose 2 : ℝ)) 2 0
   simp only [add_zero] at h2
