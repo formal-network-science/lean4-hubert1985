@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Hubert1985.Challenge",
+  "solution_module": "Hubert1985.Solution",
+  "theorem_names": [
+    "Hubert1985Challenge.table2",
+    "Hubert1985Challenge.rand_eq_probability",
+    "Hubert1985Challenge.equation2",
+    "Hubert1985Challenge.cell_means",
+    "Hubert1985Challenge.equation3",
+    "Hubert1985Challenge.equation5",
+    "Hubert1985Challenge.corrected_reversed",
+    "Hubert1985Challenge.equation7",
+    "Hubert1985Challenge.equation7_sub_equation6",
+    "Hubert1985Challenge.table3",
+    "Hubert1985Challenge.equation9",
+    "Hubert1985Challenge.regression_bQP",
+    "Hubert1985Challenge.equation10",
+    "Hubert1985Challenge.equation15",
+    "Hubert1985Challenge.equation17",
+    "Hubert1985Challenge.table_law",
+    "Hubert1985Challenge.nullMean_eq_expect_perm",
+    "Hubert1985Challenge.expect_crossProduct",
+    "Hubert1985Challenge.expect_equation12",
+    "Hubert1985Challenge.expect_chiSquare",
+    "Hubert1985Challenge.expect_tauB",
+    "Hubert1985Challenge.equation19",
+    "Hubert1985Challenge.equation20",
+    "Hubert1985Challenge.expect_con_sub_dis",
+    "Hubert1985Challenge.bounds_ii_iii",
+    "Hubert1985Challenge.regression_iii",
+    "Hubert1985Challenge.index_i_lt_one",
+    "Hubert1985Challenge.expect_index",
+    "Hubert1985Challenge.expect_index_ii"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
