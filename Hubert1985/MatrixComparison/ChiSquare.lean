@@ -44,7 +44,8 @@ theorem cell_ordered_mean (u : S → ι) (v : S → κ) (i : ι) (j : κ) :
   rw [nullMean_congr u v (g := fun u' v' => 2 * ((cell u' v' i j).choose 2 : ℝ) + 0)
     fun u' v' _ _ => by rw [Nat.cast_choose_two]; ring, nullMean_linear, equation2_cell,
     Nat.cast_choose_two, Nat.cast_choose_two, Nat.cast_choose_two]
-  ring
+  have h : ∀ a b N : ℝ, 2 * (a / 2 * (b / 2) / (N / 2)) + 0 = a * b / N := fun a b N => by ring
+  exact h _ _ _
 
 omit [DecidableEq S] in
 theorem natCast_mul_sub_one_nonneg (m : ℕ) : 0 ≤ (m : ℝ) * (m - 1) := by
