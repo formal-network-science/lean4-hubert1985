@@ -404,7 +404,7 @@ Rocq is incomplete. Related ones, none of which was used:
 
 ### Open directions
 
-- **Indices of `k`-tuples.** The paper announces the extension of Section 4 to `k`-tuples with `k ≥ 4` and does not
+- **Indices of `k`-tuples.** The paper mentions the extension of Section 4 to `k`-tuples with `k ≥ 4` and does not
   pursue it (p. 217). The expectation is no obstacle. For scores `p̃` and `q̃` of the `k`-tuples `t` of distinct
   objects, `E(∑ p̃(t) q̃(ψ(t))) = ∑ p̃ ∑ q̃ / (n (n - 1) ⋯ (n - k + 1))`, since the image of a tuple is uniform. A score
   that sums to 0 for every partition gives an index with the expectation 0, and `∑ |p̃|` and `∑ |q̃|` are bounds that

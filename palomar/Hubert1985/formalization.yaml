@@ -112,7 +112,7 @@ automation:
         findings, the literature and the report. A sub-agent with Claude Haiku 5.5 read web pages
         for the account of the literature.
       cost:
-        wall_time: "TODO"
+        wall_time: "1.32 h"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
