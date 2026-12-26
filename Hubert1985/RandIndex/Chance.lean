@@ -167,6 +167,8 @@ section Bounds
 
 omit [DecidableEq S]
 
+/-- **Section 2.1** (`sec2.1-bounds`): the minimum of `∑ C(n_{i.}, 2)` and `∑ C(n_{.j}, 2)` bounds
+the number of object pairs of type (i). -/
 theorem withinBoth_le_min (u : S → ι) (v : S → κ) :
     withinBoth u v ≤ min (within u) (within v) :=
   le_min (withinBoth_le_left u v) (withinBoth_le_right u v)
@@ -408,17 +410,23 @@ theorem geometric_mean_eq_corrected (u : S → ι) (v : S → κ)
 
 /-- **Section 2.1** (`sec2.1-fm`), second version of the corrected measure of Fowlkes and Mallows:
 the direct correction, which is (5) with `√(∑ C(n_{i.}, 2) ∑ C(n_{.j}, 2))` in place of the mean. -/
-theorem corrected_fowlkesMallows (u : S → ι) (v : S → κ) (hu : within u ≠ 0) (hv : within v ≠ 0) :
+theorem corrected_fowlkesMallows (u : S → ι) (v : S → κ) :
     corrected (withinBoth u v / √(within u * within v)) 1
         (nullMean u v fun u' v' => withinBoth u' v' / √(within u' * within v')) =
       (withinBoth u v - within u * within v / numPairs S) /
         (√(within u * within v) - within u * within v / numPairs S) := by
-  have hs : √(within u * within v) ≠ 0 := Real.sqrt_ne_zero'.mpr
-    (mul_pos ((within_nonneg u).lt_of_ne' hu) ((within_nonneg v).lt_of_ne' hv))
   rw [nullMean_congr u v (g := fun u' v' => (√(within u * within v))⁻¹ * withinBoth u' v' + 0)
     fun u' v' h h' => by
       rw [within_eq_of_classSize_eq h, within_eq_of_classSize_eq h']; ring,
     nullMean_linear, equation2]
+  by_cases hs : √(within u * within v) = 0
+  · have h1 : within u * within v = 0 :=
+      (Real.sqrt_eq_zero (mul_nonneg (within_nonneg u) (within_nonneg v))).mp hs
+    have h0 : withinBoth u v = 0 := by
+      refine le_antisymm ?_ (withinBoth_nonneg u v)
+      rcases mul_eq_zero.mp h1 with h | h
+      exacts [h ▸ withinBoth_le_left u v, h ▸ withinBoth_le_right u v]
+    simp [corrected, h0, h1]
   have h := corrected_linear (inv_ne_zero hs) 0 (withinBoth u v) (√(within u * within v))
     (within u * within v / numPairs S)
   rw [inv_mul_cancel₀ hs, add_zero (1 : ℝ)] at h

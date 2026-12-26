@@ -180,8 +180,10 @@ noncomputable def con (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℕ :=
 noncomputable def dis (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℕ :=
   #{t ∈ triples S | order P t * order Q (mapTriple ψ t) = -1}
 
-/-- `Λ(ψ) = ∑ p̃_{rst} q̃_{ψ(r)ψ(s)ψ(t)}`, over the triples of distinct objects, for the
-three-argument functions `p̃_{rst} = sign(p_{rs} - p_{rt})` and `q̃`. -/
+/-- `Λ(ψ) = ∑ p̃_{rst} q̃_{ψ(r)ψ(s)ψ(t)}`, for the three-argument functions
+`p̃_{rst} = sign(p_{rs} - p_{rt})` and `q̃`. The sum is over the triples of distinct objects, like
+Eq. (18). The paper prints it over `r, s, t` without the word "distinct"; the triples with `r = s`
+or `r = t` would add terms that are not 0. -/
 noncomputable def tripleProduct (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℝ :=
   ∑ t ∈ triples S, order P t * order Q (mapTriple ψ t)
 

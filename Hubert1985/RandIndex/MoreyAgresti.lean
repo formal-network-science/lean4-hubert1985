@@ -200,8 +200,7 @@ theorem nullMean_rand_sub_moreyAgrestiRand (u : S → ι) (v : S → κ) :
   field_simp; ring
 
 /-- **Section 2.2** (`underadjustment`): the use of (6) underadjusts for chance. The expected value
-that it subtracts is at most the expectation of Rand's index, and less when each partition has at
-least two classes. -/
+that it subtracts is at most the expectation of Rand's index. -/
 theorem moreyAgrestiRand_le (u : S → ι) (v : S → κ) :
     moreyAgrestiRand u v ≤ nullMean u v fun u' v' => agreements u' v' / numPairs S := by
   rw [← sub_nonneg, nullMean_rand_sub_moreyAgrestiRand]
@@ -223,12 +222,26 @@ theorem moreyAgrestiRand_lt_iff (u : S → ι) (v : S → κ) :
 
 /-- **Section 2.2** (`underadjustment`): the index of Morey and Agresti is hence at least the
 adjusted Rand index. -/
-theorem adjustedRand_le_moreyAgresti (u : S → ι) (v : S → κ)
-    (h : nullMean u v (fun u' v' => agreements u' v' / numPairs S) < 1) :
+theorem adjustedRand_le_moreyAgresti (u : S → ι) (v : S → κ) :
     adjustedRand u v ≤ corrected (agreements u v / numPairs S) 1 (moreyAgrestiRand u v) := by
   have h1 := moreyAgrestiRand_le u v
-  have h2 : (agreements u v : ℝ) / numPairs S ≤ 1 :=
-    div_le_one_of_le₀ (agreements_le_numPairs u v) numPairs_nonneg
+  have h2 : ∀ (u' : S → ι) (v' : S → κ), (agreements u' v' : ℝ) / numPairs S ≤ 1 := fun u' v' =>
+    div_le_one_of_le₀ (agreements_le_numPairs u' v') numPairs_nonneg
+  have hmem : (u, v) ∈ nullModel u v := by simp [nullModel]
+  have h3 : nullMean u v (fun u' v' => agreements u' v' / numPairs S) ≤ 1 :=
+    expect_le ⟨_, hmem⟩ fun p _ => h2 p.1 p.2
+  rcases h3.eq_or_lt with h | h
+  · -- the expectation 1 is reached only when Rand's index is 1 for all the partitions
+    have h4 : nullMean u v (fun u' v' => -1 * (agreements u' v' / numPairs S) + 1) = 0 := by
+      rw [nullMean_linear, h]; norm_num
+    have h5 : (agreements u v : ℝ) / numPairs S = 1 := by
+      have := (expect_eq_zero_iff_of_nonneg (s := nullModel u v)
+        (f := fun p => -1 * ((agreements p.1 p.2 : ℝ) / numPairs S) + 1)
+        fun p _ => by linarith [h2 p.1 p.2]).mp h4 _ hmem
+      linarith
+    rw [← equation5, corrected, corrected, h, h5, sub_self, div_zero]
+    exact div_nonneg (by linarith) (by linarith)
+  replace h2 := h2 u v
   rw [← equation5, corrected, corrected, div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h2)]
 

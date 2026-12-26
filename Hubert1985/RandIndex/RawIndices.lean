@@ -5,7 +5,7 @@ public import Hubert1985.RandIndex.Chance
 /-! # Section 2: the raw indices are not corrected for chance
 
 None of the raw indices has a constant expectation under the null model. Each lies within fixed
-bounds, which the marginal sums can keep it from reaching. -/
+bounds. The marginal sums can keep Rand's index from reaching its upper bound. -/
 
 @[expose] public section
 
@@ -179,8 +179,14 @@ theorem fowlkesMallows_mem_Icc (u : S → ι) (v : S → κ) :
 /-- **Section 2** (`sec2-bounds`): the marginal sums can keep a raw index from its bound: Rand's
 index is less than 1 for all the partitions with given class sizes when
 `∑ C(n_{i.}, 2) ≠ ∑ C(n_{.j}, 2)`. -/
-theorem rand_lt_one (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) (h : within u ≠ within v) :
+theorem rand_lt_one (u : S → ι) (v : S → κ) (h : within u ≠ within v) :
     (agreements u v : ℝ) / numPairs S < 1 := by
+  have hn : 2 ≤ Fintype.card S := by
+    by_contra hn
+    have h0 : ∀ {x : ℝ}, 0 ≤ x → x ≤ numPairs S → x = 0 := fun h1 h2 =>
+      le_antisymm (numPairs_eq_zero hn ▸ h2) h1
+    exact h ((h0 (within_nonneg u) (within_le_numPairs u)).trans
+      (h0 (within_nonneg v) (within_le_numPairs v)).symm)
   rw [div_lt_one (numPairs_pos hn), equation1_choose]
   linarith [withinBoth_le_min u v, (min_within_lt_mean_iff u v).mpr h]
 

@@ -176,7 +176,8 @@ variable [Fintype ι] [Fintype κ]
 
 /-- **Section 4** (`sec4-matches`): Rand's index is based on the number of exact matches between `P`
 and `Q`: twice the number `A` of agreements is the number of off-diagonal positions `(r, s)` with
-`p_{rs} = q_{ψ₀(r)ψ₀(s)}`. -/
+`p_{rs} = q_{ψ₀(r)ψ₀(s)}`. The matches of ones alone are counted by (9)
+(`crossProduct_same_eq_card`). -/
 theorem two_mul_agreements (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) :
     2 * (agreements u (w ∘ ψ₀) : ℝ) = #{x ∈ (univ : Finset S).offDiag |
       proximity u same x.1 x.2 = proximity w same (ψ₀ x.1) (ψ₀ x.2)} := by
@@ -192,6 +193,53 @@ theorem two_mul_agreements (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) 
   rw [card_offDiag, hu, sum_offDiag_same, sum_offDiag_mul, equation1_choose,
     within_eq_of_classSize_eq (classSize_comp w ψ₀)]
   ring
+
+/-- **Section 4** (`sec4-fisher`): for two 0-1 sequences `x` and `y` on the objects, with `a` and
+`b` ones, the number of objects coded by a one in both is the statistic of Fisher's exact test: it
+is an entry of their 2 × 2 table, and for randomly matched sequences it has the hypergeometric
+distribution, `C(a, k) C(n - a, b - k) / C(n, b)`. -/
+theorem fisher_exact (x y : S → Fin 2) {k : ℕ} (hk : k ≤ classSize y 1) :
+    (𝔼 ψ : Equiv.Perm S, if cell x (y ∘ ψ) 1 1 = k then (1 : ℝ) else 0) =
+      ((classSize x 1).choose k : ℝ) *
+        (Fintype.card S - classSize x 1).choose (classSize y 1 - k) /
+          (Fintype.card S).choose (classSize y 1) := by
+  have hx : classSize x 0 + classSize x 1 = Fintype.card S := by
+    simpa [Fin.sum_univ_two] using sum_classSize x
+  have hy : classSize y 0 + classSize y 1 = Fintype.card S := by
+    simpa [Fin.sum_univ_two] using sum_classSize y
+  have hr : ∀ (ψ : Equiv.Perm S) i, cell x (y ∘ ψ) i 0 + cell x (y ∘ ψ) i 1 = classSize x i :=
+    fun ψ i => by simpa [Fin.sum_univ_two] using table1_row x (y ∘ ψ) i
+  have hc : ∀ (ψ : Equiv.Perm S) j, cell x (y ∘ ψ) 0 j + cell x (y ∘ ψ) 1 j = classSize y j :=
+    fun ψ j => by simpa [Fin.sum_univ_two, classSize_comp] using table1_column x (y ∘ ψ) j
+  by_cases h : k ≤ classSize x 1 ∧ classSize y 1 - k ≤ classSize x 0
+  · obtain ⟨h1, h2⟩ := h
+    have ht : ∀ ψ : Equiv.Perm S, cell x (y ∘ ψ) 1 1 = k ↔ cell x (y ∘ ψ) =
+        ![![classSize x 0 - (classSize y 1 - k), classSize y 1 - k], ![classSize x 1 - k, k]] :=
+      fun ψ => by
+        have e1 := hr ψ 0
+        have e2 := hr ψ 1
+        have e3 := hc ψ 1
+        constructor
+        · intro h
+          ext i j
+          fin_cases i <;> fin_cases j <;> simp <;> omega
+        · intro h
+          rw [h]; rfl
+    simp only [ht]
+    rw [table_law x y _ (by
+        intro i; fin_cases i <;> simp [Fin.sum_univ_two] <;> omega) (by
+        intro j; fin_cases j <;> simp [Fin.sum_univ_two] <;> omega)]
+    rw [show Fintype.card S - classSize x 1 = classSize x 0 by omega,
+      Nat.cast_choose ℝ h1, Nat.cast_choose ℝ h2,
+      Nat.cast_choose ℝ (show classSize y 1 ≤ Fintype.card S by omega),
+      show Fintype.card S - classSize y 1 = classSize y 0 by omega]
+    simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp
+  · rw [expect_eq_zero fun ψ _ => ite_eq_right fun h' => h ⟨by have := hr ψ 1; omega, by
+      have := hr ψ 0; have := hc ψ 1; omega⟩]
+    rcases not_and_or.mp h with h | h
+    · rw [Nat.choose_eq_zero_of_lt (not_le.mp h)]; simp
+    · rw [Nat.choose_eq_zero_of_lt (n := Fintype.card S - classSize x 1) (by omega)]; simp
 
 /-! ### The numbers of concordant and discordant triples -/
 

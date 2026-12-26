@@ -19,14 +19,14 @@ L. Hubert, P. Arabie, *Comparing partitions*, Journal of Classification 2 (1985)
   objects, says so.
 - `n_{ij}` is `cell u v i j`, `n_{i.}` is `classSize u i` and `n_{.j}` is `classSize v j`. In the
   informal statements below, `N = C(n, 2)` is `numPairs S`, `T = ∑ C(n_{ij}, 2)` is
-  `withinBoth u v`, `P = ∑ C(n_{i.}, 2)` is `within u` and `Q = ∑ C(n_{.j}, 2)` is `within v`.
+  `withinBoth u v`, `T_U = ∑ C(n_{i.}, 2)` is `within u` and `T_V = ∑ C(n_{.j}, 2)` is `within v`.
 - `E` is the expectation under the null model: the two partitions are picked at random, all pairs
-  with the given class sizes being equally likely (`nullMean`). From Section 3.2 on, it is the
+  with the given class sizes being equally likely (`nullMean`). In Sections 3 and 4, it is the
   average over the permutations `ψ` of the objects; `table_law` and
   `nullMean_eq_expect_perm` connect the two.
 - In Sections 3 and 4 the rows of the matrix `Q` have the class labels `w`, and the permutation `ψ`
   matches the rows of `P` to those of `Q`, so that the partition `V` is `w ∘ ψ`.
-- Division by zero is zero.
+- Division by zero is zero, as in Lean.
 
 ## Statements
 
@@ -34,24 +34,27 @@ L. Hubert, P. Arabie, *Comparing partitions*, Journal of Classification 2 (1985)
   `A` and of disagreements `D`, from the contingency table.
 - `rand_eq_probability`: Rand's index is the probability of an agreement, for a pair of objects
   picked at random.
-- `equation2`: Eq. (2): `E(T) = P Q / N`.
+- `equation2`: Eq. (2): `E(T) = T_U T_V / N`.
 - `cell_means`: `E(n_{ij}) = n_{i.} n_{.j} / n` and
   `E(C(n_{ij}, 2)) = C(n_{i.}, 2) C(n_{.j}, 2) / N`.
-- `equation3`: Eq. (3): `E(A / N) = 1 + 2 P Q / N² - (P + Q) / N`.
+- `equation3`: Eq. (3): `E(A / N) = 1 + 2 T_U T_V / N² - (T_U + T_V) / N`.
 - `equation5`: Eq. (5): the adjusted Rand index is Rand's index corrected for chance in the form
   (4); it is at most 1 and its expectation is 0.
-- `corrected_reversed`: Section 2.1: the disagreements, with the minimum 0, give (5) again. The
-  pairs of type (iii) alone, or (iv) alone, give (5) with `Q`, or `P`, in place of `(P + Q) / 2`,
-  which corrects the paper.
+- `corrected_reversed`: Section 2.1: the disagreements, the pairs of types (iii) and (iv), give (5)
+  again with the minimum 0. The pairs of one of these types alone give (5) with `T_V`, or `T_U`, in
+  place of `(T_U + T_V) / 2`. The paper says "type (iii) or (iv)"; Table 3 is an example where they
+  differ from (5).
 - `equation7`: Eq. (7): the expectation of `∑ n_{ij}²`.
-- `equation7_sub_equation6`: Section 2.2: Morey and Agresti's value (6) is less than (7) when both
-  partitions have two classes, and the difference is
+- `equation7_sub_equation6`: Section 2.2: Morey and Agresti's value (6) is less than (7) exactly
+  when both partitions have at least two classes, and the difference is
   `(n² - ∑ n_{i.}²) (n² - ∑ n_{.j}²) / (n² (n - 1))`.
-- `table3`: Table 3: the example of Rand (1971), with Rand's index `9/15`, its expectation `8.2/15`
-  and the adjusted Rand index `2/17`.
-- `equation9`: Eqs. (8) and (9): the cross product of the 0-1 matrices is `∑ n_{ij} (n_{ij} - 1)`.
+- `table3`: Table 3: the example of Rand (1971), with Rand's index `9/15`, the measure `1/3` of
+  Morey and Agresti, the expectation `8.2/15` and the adjusted Rand index `2/17`; the pairs of type
+  (iii) alone, or (iv) alone, give `1/6` and `1/11`.
+- `equation9`: Eqs. (8) and (9): the cross product of the 0-1 matrices is the number of ordered
+  object pairs of type (i), `∑ n_{ij} (n_{ij} - 1)`.
 - `regression_bQP`: Section 3.0.2: the regression coefficient
-  `b_QP = (T - P Q / N) / (P (1 - P / N))`.
+  `b_QP = (T - T_U T_V / N) / (T_U (1 - T_U / N))`.
 - `equation10`: Eq. (10): the cross product of the weighted matrices, from the contingency table.
 - `equation15`: Eq. (15): `χ² = -n Γ + n (C - 1)` for the weights of (14).
 - `equation17`: Eq. (17): `τ_b = (-n / (n² - ∑ n_{.j}²)) Γ + 1` for the weights of (16).
@@ -67,15 +70,19 @@ L. Hubert, P. Arabie, *Comparing partitions*, Journal of Classification 2 (1985)
   the table.
 - `equation20`: Eq. (20): the form of (19) that compares with the adjusted Rand index.
 - `expect_con_sub_dis`: Section 4.1: `E(Con - Dis) = 0`.
-- `bounds_ii_iii`: Section 4.2: the bounds (ii), `Con + Dis`, and (iii), `∑ |p̃_{rst}|`, from the
-  table.
+- `bounds`: Section 4.2: (i) `n (n - 1) (n - 2)`, (ii) `Con + Dis`, (iii) `∑ |p̃_{rst}|` and (iv)
+  `∑ |q̃_{rst}|` are bounds on `|Con - Dis|`.
+- `bounds_ii_iii`: Section 4.2: the values of the bounds (ii) and (iii), from the table.
+- `abs_index_le_one`: Section 4.2: the indices with the bounds (i) to (iv) are between -1 and 1.
+- `index_eq_probability`: Section 4.2: the indices are differences of (conditional) probabilities of
+  a concordant and of a discordant triple.
 - `regression_iii`: Section 4.2: `(Con - Dis) / ∑ |p̃_{rst}|` is a regression coefficient.
 - `index_i_lt_one`: Section 4.2: `(Con - Dis) / (n (n - 1) (n - 2))` never attains 1, for all
   partitions of `n ≥ 3` objects.
 - `expect_index`: Section 4.2: the indices with the bounds (i), (iii) and (iv) are corrected for
   chance.
 - `expect_index_ii`: Section 4.2: the index `(Con - Dis) / (Con + Dis)`, with the bound (ii), is not
-  corrected for chance: a counterexample, which corrects the paper.
+  corrected for chance: its expectation is neither 0 nor constant. This corrects the paper.
 -/
 
 @[expose] public section
@@ -241,8 +248,10 @@ noncomputable def con (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℕ :=
 noncomputable def dis (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℕ :=
   #{t ∈ triples S | order P t * order Q (mapTriple ψ t) = -1}
 
-/-- `Λ(ψ) = ∑ p̃_{rst} q̃_{ψ(r)ψ(s)ψ(t)}`, over the triples of distinct objects, for the
-three-argument functions `p̃_{rst} = sign(p_{rs} - p_{rt})` and `q̃`. -/
+/-- `Λ(ψ) = ∑ p̃_{rst} q̃_{ψ(r)ψ(s)ψ(t)}`, for the three-argument functions
+`p̃_{rst} = sign(p_{rs} - p_{rt})` and `q̃`. The sum is over the triples of distinct objects, like
+Eq. (18). The paper prints it over `r, s, t` without the word "distinct"; the triples with `r = s`
+or `r = t` would add terms that are not 0. -/
 noncomputable def tripleProduct (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℝ :=
   ∑ t ∈ triples S, order P t * order Q (mapTriple ψ t)
 
@@ -311,7 +320,8 @@ theorem equation3 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
   sorry
 
 /-- **Eq. (5)**: the adjusted Rand index is Rand's index in the form (4), with the maximum index 1.
-It is bounded above by 1, and its expectation is 0. -/
+It is bounded above by 1, and its expectation is 0. When both partitions have one class only, or
+both have classes of one object only, (5) is `0 / 0`, which is 0 in Lean. -/
 theorem equation5 (u : S → ι) (v : S → κ) :
     corrected (agreements u v / numPairs S) 1
         (nullMean u v fun u' v' => agreements u' v' / numPairs S) = adjustedRand u v ∧
@@ -355,17 +365,34 @@ theorem equation7_sub_equation6 (u : S → ι) (v : S → κ) :
       (∃ x y, u x ≠ u y) ∧ ∃ x y, v x ≠ v y) := by
   sorry
 
-/-- **Table 3**: Rand's index, its expectation from (3) and the adjusted Rand index for the example
-of Rand (1971). -/
+/-- **Table 3**: for the example of Rand (1971): Rand's index; its expected value according to Morey
+and Agresti, which is Eq. (1) with (6) for `∑ n_{ij}²`, and their adjusted measure; its expectation
+from (3), and the adjusted Rand index; and the corrected indices for the pairs of type (iii) alone
+and of type (iv) alone (Section 2.1). -/
 theorem table3 :
     cell (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3) =
         ![![2, 1, 0], ![0, 2, 1]] ∧
       (agreements (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3) : ℝ) /
         numPairs (Fin 6) = 9 / 15 ∧
+      (numPairs (Fin 6) + ∑ i, ∑ j, (classSize (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) i : ℝ) ^ 2 *
+            (classSize (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3) j : ℝ) ^ 2 /
+              (Fintype.card (Fin 6) : ℝ) ^ 2 -
+          1 / 2 * (∑ i, (classSize (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) i : ℝ) ^ 2 +
+            ∑ j, (classSize (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3) j : ℝ) ^ 2)) /
+        numPairs (Fin 6) = 6 / 15 ∧
+      corrected (9 / 15) 1 (6 / 15) = 1 / 3 ∧
       nullMean (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3)
         (fun u' v' => agreements u' v' / numPairs (Fin 6)) = (8 + 1 / 5) / 15 ∧
       adjustedRand (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3) =
-        2 / 17 := by
+        2 / 17 ∧
+      corrected (typeIII (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2)
+          (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3)) 0
+        (nullMean (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3)
+          fun u' v' => (typeIII u' v' : ℝ)) = 1 / 6 ∧
+      corrected (typeIV (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2)
+          (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3)) 0
+        (nullMean (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3)
+          fun u' v' => (typeIV u' v' : ℝ)) = 1 / 11 := by
   sorry
 
 /-! ### Section 3: comparing two proximity matrices -/
@@ -374,7 +401,9 @@ theorem table3 :
 object pairs of type (i). -/
 theorem equation9 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     crossProduct (proximity u same) (proximity w same) ψ =
-      ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) := by
+        #{x ∈ (univ : Finset S).offDiag | u x.1 = u x.2 ∧ (w ∘ ψ) x.1 = (w ∘ ψ) x.2} ∧
+      crossProduct (proximity u same) (proximity w same) ψ =
+        ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) := by
   sorry
 
 /-- Section 3.0.2: the regression coefficient `b_QP`, in the prediction of the off-diagonal entries
@@ -489,7 +518,18 @@ theorem expect_con_sub_dis (P Q : S → S → ℝ) :
     𝔼 ψ : Equiv.Perm S, ((con P Q ψ : ℝ) - dis P Q ψ) = 0 := by
   sorry
 
-/-- Section 4.2, the bounds (ii) and (iii) on `Con - Dis`; (iv) is (iii) for the partition `V`. -/
+/-- Section 4.2: the bounds (i) to (iv) on `Con - Dis`. Each of (i), (iii) and (iv) is at least
+(ii), which is at least `|Con - Dis|`. -/
+theorem bounds (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
+    |(con P Q ψ : ℝ) - dis P Q ψ| ≤ (con P Q ψ : ℝ) + dis P Q ψ ∧
+      (con P Q ψ : ℝ) + dis P Q ψ ≤
+        (Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2) ∧
+      (con P Q ψ : ℝ) + dis P Q ψ ≤ ∑ t ∈ triples S, |order P t| ∧
+      (con P Q ψ : ℝ) + dis P Q ψ ≤ ∑ t ∈ triples S, |order Q t| := by
+  sorry
+
+/-- Section 4.2: the values of the bounds (ii) and (iii), from the contingency table; (iv) is (iii)
+for the partition `V`. -/
 theorem bounds_ii_iii (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     ∑ t ∈ triples S, |order (proximity u same) t * order (proximity w same) (mapTriple ψ t)| =
         (con (proximity u same) (proximity w same) ψ : ℝ) +
@@ -502,6 +542,46 @@ theorem bounds_ii_iii (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
             (classSize w j - cell u (w ∘ ψ) i j)) ∧
       ∑ t ∈ triples S, |order (proximity u same) t| =
         2 * ∑ i, (classSize u i : ℝ) * (classSize u i - 1) * (Fintype.card S - classSize u i) := by
+  sorry
+
+/-- Section 4.2: the indices with the bounds (i) to (iv) are between -1 and 1. -/
+theorem abs_index_le_one (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
+    |((con P Q ψ : ℝ) - dis P Q ψ) /
+        ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2))| ≤ 1 ∧
+      |((con P Q ψ : ℝ) - dis P Q ψ) / ((con P Q ψ : ℝ) + dis P Q ψ)| ≤ 1 ∧
+      |((con P Q ψ : ℝ) - dis P Q ψ) / (∑ t ∈ triples S, |order P t|)| ≤ 1 ∧
+      |((con P Q ψ : ℝ) - dis P Q ψ) / (∑ t ∈ triples S, |order Q t|)| ≤ 1 := by
+  sorry
+
+/-- Section 4.2: the indices are differences between the probability of a concordant and that of a
+discordant triple, for a triple of distinct objects picked at random: (i) without a condition; (ii)
+conditional on the triple being concordant or discordant; (iii) and (iv) conditional on a triple
+that is untied in `U`, and in `V`. -/
+theorem index_eq_probability [MeasurableSpace S] [MeasurableSingletonClass S] (P Q : S → S → ℝ)
+    (ψ : Equiv.Perm S) :
+    ((con P Q ψ : ℝ) - dis P Q ψ) /
+          ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) =
+        (uniformOn (triples S : Set (S × S × S))).real
+            {t | order P t * order Q (mapTriple ψ t) = 1} -
+          (uniformOn (triples S : Set (S × S × S))).real
+            {t | order P t * order Q (mapTriple ψ t) = -1} ∧
+      ((con P Q ψ : ℝ) - dis P Q ψ) / ((con P Q ψ : ℝ) + dis P Q ψ) =
+        ((uniformOn (triples S : Set (S × S × S)))[|{t | order P t * order Q (mapTriple ψ t) = 1 ∨
+            order P t * order Q (mapTriple ψ t) = -1}]).real
+            {t | order P t * order Q (mapTriple ψ t) = 1} -
+          ((uniformOn (triples S : Set (S × S × S)))[|{t | order P t * order Q (mapTriple ψ t) = 1 ∨
+            order P t * order Q (mapTriple ψ t) = -1}]).real
+            {t | order P t * order Q (mapTriple ψ t) = -1} ∧
+      ((con P Q ψ : ℝ) - dis P Q ψ) / ∑ t ∈ triples S, |order P t| =
+        ((uniformOn (triples S : Set (S × S × S)))[|{t | order P t ≠ 0}]).real
+            {t | order P t * order Q (mapTriple ψ t) = 1} -
+          ((uniformOn (triples S : Set (S × S × S)))[|{t | order P t ≠ 0}]).real
+            {t | order P t * order Q (mapTriple ψ t) = -1} ∧
+      ((con P Q ψ : ℝ) - dis P Q ψ) / ∑ t ∈ triples S, |order Q t| =
+        ((uniformOn (triples S : Set (S × S × S)))[|{t | order Q (mapTriple ψ t) ≠ 0}]).real
+            {t | order P t * order Q (mapTriple ψ t) = 1} -
+          ((uniformOn (triples S : Set (S × S × S)))[|{t | order Q (mapTriple ψ t) ≠ 0}]).real
+            {t | order P t * order Q (mapTriple ψ t) = -1} := by
   sorry
 
 /-- Section 4.2: the index based on (iii) is the regression coefficient in predicting the order
@@ -529,9 +609,10 @@ theorem expect_index (P Q : S → S → ℝ) :
   sorry
 
 /-- Section 4.2: the index with the bound (ii) is not corrected for chance. For three objects and
-the class sizes `(2, 1)` in both partitions, its expectation is `-1/3`. -/
+the class sizes `(2, 1)` in both partitions, its expectation is `-1/3`, and for four objects its
+expectation depends on the class sizes. -/
 theorem expect_index_ii :
-    𝔼 ψ : Equiv.Perm (Fin 3),
+    (𝔼 ψ : Equiv.Perm (Fin 3),
       ((con (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)
             (proximity (![0, 0, 1] : Fin 3 → Fin 2) same) ψ : ℝ) -
           dis (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)
@@ -539,7 +620,12 @@ theorem expect_index_ii :
         ((con (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)
             (proximity (![0, 0, 1] : Fin 3 → Fin 2) same) ψ : ℝ) +
           dis (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)
-            (proximity (![0, 0, 1] : Fin 3 → Fin 2) same) ψ) = -1 / 3 := by
+            (proximity (![0, 0, 1] : Fin 3 → Fin 2) same) ψ)) = -1 / 3 ∧
+      ¬ ∃ c : ℝ, ∀ u w : Fin 4 → Fin 2, 𝔼 ψ : Equiv.Perm (Fin 4),
+        ((con (proximity u same) (proximity w same) ψ : ℝ) -
+            dis (proximity u same) (proximity w same) ψ) /
+          ((con (proximity u same) (proximity w same) ψ : ℝ) +
+            dis (proximity u same) (proximity w same) ψ) = c := by
   sorry
 
 end Hubert1985Challenge

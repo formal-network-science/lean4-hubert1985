@@ -74,13 +74,15 @@ theorem expect_crossProduct (u : S → ι) (w : S → κ) (p : ι → ι → ℝ
     sum_offDiag_apply, sum_offDiag_apply]
   ring
 
+/-- **Section 3.3** (`sec3.3-normalized`): whatever the bound that takes the place of the maximum,
+the expectation of a normalized index is 0. -/
 theorem expect_corrected {P Q : S → S → ℝ} (bound : ℝ) :
     𝔼 ψ : Equiv.Perm S, corrected (crossProduct P Q ψ) bound
       (𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) = 0 := by
   simp only [corrected, ← expect_div, expect_sub_distrib, Fintype.expect_const, sub_self, zero_div]
 
 /-- **Section 3.3** (`sec3.3-normalized`): the general form of a normalized index, with the maximum
-of `Γ(ψ)` over the permutations, is at most 1, and its expectation is 0. -/
+of `Γ(ψ)` over the permutations, is at most 1. -/
 theorem normalized_max (P Q : S → S → ℝ) (ψ₀ : Equiv.Perm S) :
     corrected (crossProduct P Q ψ₀) (⨆ ψ : Equiv.Perm S, crossProduct P Q ψ)
       (𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) ≤ 1 := by
@@ -148,8 +150,9 @@ theorem expect_relativeIndex (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ cl
   field_simp
 
 /-- **Section 3.1** (`eq12-bound`), the adjusted measure: (12) corrected for chance as an analogue
-of (5), with the bound `B = (1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j}
-(n_{.j} - 1)))`, is `((12) - R C) / (B - R C)`. -/
+of (5) is `((12) - R C) / (B - R C)`, for every bound `B` on (12). The bound of the paper,
+`(1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j} (n_{.j} - 1)))`, is that of
+`relativeIndex_le`. -/
 theorem corrected_relativeIndex (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
     (hu : ∀ i, 2 ≤ classSize u i) (hw : ∀ j, 2 ≤ classSize w j) (B : ℝ) :
     corrected (relativeIndex u (w ∘ ψ₀)) B (𝔼 ψ : Equiv.Perm S, relativeIndex u (w ∘ ψ)) =
@@ -209,11 +212,14 @@ theorem sum_different (w : S → κ) :
 
 /-- **Section 3.3** (`sec3.3-eq14`): the specification in (14) leads to the expectation
 `(n - R) (C - 1) / (n - 1)`. The classes are not empty. -/
-theorem expect_equation14 [Nonempty S] (u : S → ι) (w : S → κ) (hu : Function.Surjective u)
+theorem expect_equation14 (u : S → ι) (w : S → κ) (hu : Function.Surjective u)
     (hw : Function.Surjective w) :
     𝔼 ψ : Equiv.Perm S,
         crossProduct (proximity u (reciprocalWeight u)) (proximity w (reciprocalWeightNe w)) ψ =
       ((Fintype.card S : ℝ) - Fintype.card ι) * (Fintype.card κ - 1) / (Fintype.card S - 1) := by
+  rcases isEmpty_or_nonempty S with hS | hS
+  · have : IsEmpty ι := ⟨fun i => hS.elim (hu i).choose⟩
+    simp [crossProduct]
   have hn : (Fintype.card S : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   rw [expect_crossProduct, sum_reciprocalWeight u hu, sum_reciprocalWeightNe w hw,
     show ∀ n a c m : ℝ, 1 / (n * m) * a * (n * c) = n * (a * c) / (n * m) from
@@ -270,9 +276,32 @@ theorem expect_tauB (u : S → ι) (w : S → κ) (hu : Function.Surjective u) (
   field_simp
   ring
 
+omit [Fintype ι] [Fintype κ] in
+/-- **Section 3.3** (`sec3.3-linear`): 0 is a lower bound on `Γ(ψ)`, and so on its minimum, for
+weights that are not negative, such as those of (14) and (16). -/
+theorem crossProduct_nonneg (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
+    0 ≤ crossProduct (proximity u (reciprocalWeight u)) (proximity w (reciprocalWeightNe w)) ψ ∧
+      0 ≤ crossProduct (proximity u (reciprocalWeight u)) (proximity w different) ψ := by
+  have h : ∀ {α : Type _} [DecidableEq α] (x : S → α) (p : α → α → ℝ), (∀ i i', 0 ≤ p i i') →
+      ∀ r s, 0 ≤ proximity x p r s := fun x p hp r s => by
+    rw [proximity]; split_ifs
+    exacts [le_rfl, hp _ _]
+  have h' : ∀ (p : κ → κ → ℝ), (∀ j j', 0 ≤ p j j') → ∀ r s, 0 ≤ proximity w p r s :=
+    fun p hp r s => by
+      rw [proximity]; split_ifs
+      exacts [le_rfl, hp _ _]
+  have h1 : ∀ i i', 0 ≤ reciprocalWeight u i i' := fun i i' => by
+    rw [reciprocalWeight]; split_ifs <;> positivity
+  have h2 : ∀ j j', 0 ≤ reciprocalWeightNe w j j' := fun j j' => by
+    rw [reciprocalWeightNe]; split_ifs <;> positivity
+  have h3 : ∀ j j' : κ, 0 ≤ different j j' := fun j j' => by
+    rw [different]; split_ifs <;> positivity
+  exact ⟨sum_nonneg fun r _ => sum_nonneg fun s _ => mul_nonneg (h u _ h1 _ _) (h' _ h2 _ _),
+    sum_nonneg fun r _ => sum_nonneg fun s _ => mul_nonneg (h u _ h1 _ _) (h' _ h3 _ _)⟩
+
 /-- **Section 3.3** (`sec3.3-linear`): with the bound 0 on the minimum, the normalized index of (14)
 is `(χ² - E(χ²)) / (n (C - 1) - E(χ²))`, a linear transformation of the chi-square statistic. -/
-theorem normalized_equation14 [Nonempty S] (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
+theorem normalized_equation14 (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
     (hw : Function.Surjective w) :
     ((𝔼 ψ : Equiv.Perm S, crossProduct (proximity u (reciprocalWeight u))
           (proximity w (reciprocalWeightNe w)) ψ) -
@@ -281,6 +310,8 @@ theorem normalized_equation14 [Nonempty S] (u : S → ι) (w : S → κ) (ψ₀ 
           (proximity w (reciprocalWeightNe w)) ψ) - 0) =
       corrected (chiSquare u (w ∘ ψ₀)) (Fintype.card S * (Fintype.card κ - 1))
         (𝔼 ψ : Equiv.Perm S, chiSquare u (w ∘ ψ)) := by
+  rcases isEmpty_or_nonempty S with hS | hS
+  · simp [crossProduct, corrected, chiSquare, cell]
   have hn : (Fintype.card S : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   simp only [equation15 u w _ hw, expect_add_distrib, Fintype.expect_const, ← mul_expect]
   have h := corrected_linear (neg_ne_zero.mpr hn) (Fintype.card S * ((Fintype.card κ : ℝ) - 1))

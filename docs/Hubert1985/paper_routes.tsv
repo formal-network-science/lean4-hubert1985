@@ -66,8 +66,9 @@ sec3.3-linear	claim	1	eq4-invariant,eq15,eq17,sec3.3-eq14,sec3.3-eq16
 sec4-triples	claim	0	
 sec4-types	claim	0	
 sec4-matches	claim	0	
+sec4-fisher	claim	0	
 eq18	equation	0	
-eq19	equation	1	eq18
+eq19	equation	0	
 eq20	equation	1	eq19
 eq21	equation	0	
 sec4-cells	claim	1	eq19

@@ -311,12 +311,16 @@ theorem correlation_eq (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
 
 /-! ### Bounds and corrections for chance -/
 
+/-- **Section 4.2** (`sec4.2-bounded`): the bound (ii) is a bound on `Con - Dis`, and on its
+absolute value. -/
 theorem abs_con_sub_dis_le (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     |(con P Q ψ : ℝ) - dis P Q ψ| ≤ (con P Q ψ : ℝ) + dis P Q ψ := by
   have h1 : (0 : ℝ) ≤ con P Q ψ := by positivity
   have h2 : (0 : ℝ) ≤ dis P Q ψ := by positivity
   rw [abs_le]; constructor <;> linarith
 
+/-- **Section 4.2** (`sec4.2-bounded`): the bound (ii) is at most each of the bounds (iii), (iv) and
+(i), so that these are bounds on `Con - Dis` too. -/
 theorem con_add_dis_le (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     (con P Q ψ : ℝ) + dis P Q ψ ≤ ∑ t ∈ triples S, |order P t| ∧
       (con P Q ψ : ℝ) + dis P Q ψ ≤ ∑ t ∈ triples S, |order Q t| ∧
@@ -373,8 +377,8 @@ theorem expect_index (P Q : S → S → ℝ) :
   simp only [← expect_div, expect_con_sub_dis, zero_div, and_self]
 
 /-- **Section 4.2** (`sec4.2-corrected`): the bound (ii) depends on the permutation, and does not
-lead to an index that is corrected for chance: for three objects and the class sizes `(2, 1)` in
-both partitions, the expectation of `(Con - Dis) / (Con + Dis)` is `-1/3`. -/
+lead to an index that has the expectation 0: for three objects and the class sizes `(2, 1)` in both
+partitions, the expectation of `(Con - Dis) / (Con + Dis)` is `-1/3`. -/
 theorem expect_index_ii :
     𝔼 ψ : Equiv.Perm (Fin 3),
       ((con (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)
@@ -402,5 +406,54 @@ theorem expect_index_ii :
   rw [Fintype.expect_eq_sum_div_card, sum_ite, sum_const, sum_const, h1, h2, Fintype.card_perm,
     Fintype.card_fin]
   norm_num [Nat.factorial]
+
+/-- **Section 4.2** (`sec4.2-corrected`): the index with the bound (ii) has no constant expectation
+either: for four objects, the class sizes `(2, 2)` in both partitions give `-1/3`, and the sizes
+`(3, 1)` give `-1/2`. -/
+theorem index_ii_not_corrected :
+    ¬ ∃ c : ℝ, ∀ u w : Fin 4 → Fin 2, 𝔼 ψ : Equiv.Perm (Fin 4),
+      ((con (proximity u same) (proximity w same) ψ : ℝ) -
+          dis (proximity u same) (proximity w same) ψ) /
+        ((con (proximity u same) (proximity w same) ψ : ℝ) +
+          dis (proximity u same) (proximity w same) ψ) = c := by
+  rintro ⟨c, hc⟩
+  -- the index is 1 when the two partitions are the same, and -1 otherwise
+  have key : ∀ (u : Fin 4 → Fin 2) (I : Equiv.Perm (Fin 4) → Prop) [DecidablePred I] (m : ℕ),
+      #{ψ | I ψ} = m → (∀ ψ, ((con (proximity u same) (proximity u same) ψ : ℝ) -
+          dis (proximity u same) (proximity u same) ψ) /
+        ((con (proximity u same) (proximity u same) ψ : ℝ) +
+          dis (proximity u same) (proximity u same) ψ) = if I ψ then 1 else -1) →
+      c = (2 * m - 24) / 24 := fun u I _ m hm h => by
+    have h2 : (∑ ψ : Equiv.Perm (Fin 4), if I ψ then (1 : ℝ) else -1) = 2 * m - 24 := by
+      rw [show (∑ ψ : Equiv.Perm (Fin 4), if I ψ then (1 : ℝ) else -1) =
+          ∑ ψ : Equiv.Perm (Fin 4), (2 * (if I ψ then (1 : ℝ) else 0) - 1) from
+        sum_congr rfl fun ψ _ => by split_ifs <;> norm_num, sum_sub_distrib, ← mul_sum, sum_boole,
+        hm, sum_const, card_univ, Fintype.card_perm, Fintype.card_fin]
+      norm_num [Nat.factorial]
+    rw [← hc u u, expect_congr rfl fun ψ _ => h ψ, Fintype.expect_eq_sum_div_card, h2,
+      Fintype.card_perm, Fintype.card_fin]
+    norm_num [Nat.factorial]
+  have h1 := key ![0, 0, 1, 1] (fun ψ => cell (![0, 0, 1, 1] : Fin 4 → Fin 2)
+      ((![0, 0, 1, 1] : Fin 4 → Fin 2) ∘ ψ) 0 0 ≠ 1) 8 (by decide) fun ψ => by
+    have hcell : ∀ ψ : Equiv.Perm (Fin 4), cell (![0, 0, 1, 1] : Fin 4 → Fin 2)
+        ((![0, 0, 1, 1] : Fin 4 → Fin 2) ∘ ψ) = ![![2, 0], ![0, 2]] ∨
+        cell (![0, 0, 1, 1] : Fin 4 → Fin 2) ((![0, 0, 1, 1] : Fin 4 → Fin 2) ∘ ψ) =
+          ![![0, 2], ![2, 0]] ∨
+        cell (![0, 0, 1, 1] : Fin 4 → Fin 2) ((![0, 0, 1, 1] : Fin 4 → Fin 2) ∘ ψ) =
+          ![![1, 1], ![1, 1]] := by decide
+    have hs : classSize (![0, 0, 1, 1] : Fin 4 → Fin 2) = ![2, 2] := by decide
+    rw [con_eq, dis_eq, hs]
+    rcases hcell ψ with h | h | h <;> rw [h] <;> norm_num [Fin.sum_univ_two]
+  have h2 := key ![0, 0, 0, 1] (fun ψ => cell (![0, 0, 0, 1] : Fin 4 → Fin 2)
+      ((![0, 0, 0, 1] : Fin 4 → Fin 2) ∘ ψ) 0 0 ≠ 2) 6 (by decide) fun ψ => by
+    have hcell : ∀ ψ : Equiv.Perm (Fin 4), cell (![0, 0, 0, 1] : Fin 4 → Fin 2)
+        ((![0, 0, 0, 1] : Fin 4 → Fin 2) ∘ ψ) = ![![3, 0], ![0, 1]] ∨
+        cell (![0, 0, 0, 1] : Fin 4 → Fin 2) ((![0, 0, 0, 1] : Fin 4 → Fin 2) ∘ ψ) =
+          ![![2, 1], ![1, 0]] := by decide
+    have hs : classSize (![0, 0, 0, 1] : Fin 4 → Fin 2) = ![3, 1] := by decide
+    rw [con_eq, dis_eq, hs]
+    rcases hcell ψ with h | h <;> rw [h] <;> norm_num [Fin.sum_univ_two]
+  rw [h1] at h2
+  norm_num at h2
 
 end Hubert1985
