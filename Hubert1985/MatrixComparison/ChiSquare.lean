@@ -7,8 +7,8 @@ public import Hubert1985.RandIndex.MoreyAgresti
 
 Two choices of weights in the cross-product index: the pairs of type (i), each cell relative to the
 number of pairs expected in it (Eq. (12)), and the pairs of type (iv), which give linear
-transformations of the chi-square statistic (Eqs. (14) and (15)) and of the Goodman-Kruskal statistic
-`τ_b` (Eqs. (16) and (17)). -/
+transformations of the chi-square statistic (Eqs. (14) and (15)) and of the Goodman-Kruskal
+statistic `τ_b` (Eqs. (16) and (17)). -/
 
 @[expose] public section
 
@@ -22,8 +22,8 @@ variable {S ι κ : Type*} [Fintype S] [DecidableEq S] [Fintype ι] [DecidableEq
 
 /-! ### Cells relative to their expected number of pairs -/
 
-/-- The weights of Section 3.1 for (12): `√(n (n - 1)) / (n_{i.} (n_{i.} - 1))` within the class `i`,
-and 0 between two classes. -/
+/-- The weights of Section 3.1 for (12): `√(n (n - 1)) / (n_{i.} (n_{i.} - 1))` within the class
+`i`, and 0 between two classes. -/
 noncomputable def relativeWeight (u : S → ι) (i i' : ι) : ℝ :=
   if i = i' then √((Fintype.card S : ℝ) * (Fintype.card S - 1)) /
     ((classSize u i : ℝ) * (classSize u i - 1)) else 0
@@ -35,8 +35,8 @@ noncomputable def relativeIndex (u : S → ι) (v : S → κ) : ℝ :=
     ((classSize u i : ℝ) * (classSize u i - 1) * (classSize v j * (classSize v j - 1)) /
       ((Fintype.card S : ℝ) * (Fintype.card S - 1)))
 
-/-- **Section 3.1** (`cell-ordered`): the expected number of ordered object pairs in the cell formed by
-the row `i` and the column `j` is `n_{i.} (n_{i.} - 1) n_{.j} (n_{.j} - 1) / (n (n - 1))`. -/
+/-- **Section 3.1** (`cell-ordered`): the expected number of ordered object pairs in the cell formed
+by the row `i` and the column `j` is `n_{i.} (n_{i.} - 1) n_{.j} (n_{.j} - 1) / (n (n - 1))`. -/
 theorem cell_ordered_mean (u : S → ι) (v : S → κ) (i : ι) (j : κ) :
     nullMean u v (fun u' v' => (cell u' v' i j : ℝ) * (cell u' v' i j - 1)) =
       (classSize u i : ℝ) * (classSize u i - 1) * (classSize v j * (classSize v j - 1)) /
@@ -68,7 +68,8 @@ theorem relativeWeight_self (u : S → ι) (i : ι) :
 theorem equation12 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     crossProduct (proximity u (relativeWeight u)) (proximity w (relativeWeight w)) ψ =
       relativeIndex u (w ∘ ψ) := by
-  rw [equation11 u w _ _ ψ (fun i i' h => relativeWeight_ne u h) fun j j' h => relativeWeight_ne w h,
+  rw [equation11 u w _ _ ψ (fun i i' h => relativeWeight_ne u h)
+    fun j j' h => relativeWeight_ne w h,
     relativeIndex, classSize_comp]
   refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
   rw [relativeWeight_self, relativeWeight_self, mul_assoc, div_mul_div_comm,
@@ -86,10 +87,9 @@ theorem sum_mul_sub_one_le {α : Type*} [Fintype α] (c : α → ℕ) {m : ℕ} 
   rw [← sum_mul, ← hm]; push_cast; rfl
 
 omit [DecidableEq S] in
-/-- **Section 3.1** (`eq12-bound`): an upper bound on (12),
-`(1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j} (n_{.j} - 1)))`. The paper's
-quotients need two objects in every class; a class with one object has the quotient 0 here, on both
-sides. -/
+/-- **Section 3.1** (`eq12-bound`): an upper bound on (12), `(1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} -
+1)) + ∑ n (n - 1) / (n_{.j} (n_{.j} - 1)))`. The paper's quotients need two objects in every class;
+a class with one object has the quotient 0 here, on both sides. -/
 theorem relativeIndex_le (u : S → ι) (v : S → κ) :
     relativeIndex u v ≤ 1 / 2 *
       (∑ i, (Fintype.card S : ℝ) * (Fintype.card S - 1) / (classSize u i * (classSize u i - 1)) +
@@ -135,8 +135,8 @@ theorem relativeIndex_le (u : S → ι) (v : S → κ) :
 
 /-! ### Chi-square -/
 
-/-- The weights of (14) and (16) for the matrix `P`: `1 / n_{i.}` within the class `i`, and 0 between
-two classes. -/
+/-- The weights of (14) and (16) for the matrix `P`: `1 / n_{i.}` within the class `i`, and 0
+between two classes. -/
 noncomputable def reciprocalWeight (u : S → ι) (i i' : ι) : ℝ :=
   if i = i' then 1 / (classSize u i : ℝ) else 0
 
@@ -157,7 +157,8 @@ theorem reciprocalWeight_self (u : S → ι) (i : ι) :
     reciprocalWeight u i i = 1 / (classSize u i : ℝ) := ite_eq_left rfl
 
 omit [DecidableEq S] [Fintype κ] in
-theorem reciprocalWeightNe_self (v : S → κ) (j : κ) : reciprocalWeightNe v j j = 0 := ite_eq_left rfl
+theorem reciprocalWeightNe_self (v : S → κ) (j : κ) : reciprocalWeightNe v j j = 0 :=
+  ite_eq_left rfl
 
 omit [DecidableEq S] [Fintype κ] in
 theorem reciprocalWeightNe_ne (v : S → κ) {j j' : κ} (h : j ≠ j') :
@@ -190,7 +191,8 @@ theorem sum_cell_mul_cell_ne (u : S → ι) (v : S → κ) (i : ι) (j : κ) (c 
   simp only [h, ← mul_sum, sum_cell_ne]
   have h2 := cell_mul_classSize_div u v i j
   calc (cell u v i j : ℝ) / classSize u i * c * (classSize u i - cell u v i j) =
-        (cell u v i j * classSize u i / classSize u i - (cell u v i j : ℝ) ^ 2 / classSize u i) * c := by
+        (cell u v i j * classSize u i / classSize u i -
+          (cell u v i j : ℝ) ^ 2 / classSize u i) * c := by
         ring
     _ = _ := by rw [h2]
 
@@ -200,11 +202,13 @@ theorem classSize_ne_zero {v : S → κ} (hv : Function.Surjective v) (j : κ) :
   obtain ⟨x, hx⟩ := hv j
   exact_mod_cast (card_pos.mpr ⟨x, by simpa using hx⟩).ne'
 
-/-- **Eq. (14)** (`eq14`): with `p̄_{ii} = 1 / n_{i.}` and `q̄_{jj'} = 1 / n_{.j}` when `j ≠ j'`, the
-index (13) reduces to `C - ∑ n_{ij}² / (n_{i.} n_{.j})`. The `C` classes of `V` are not empty. -/
+/-- **Eq. (14)** (`eq14`): with `p̄_{ii} = 1 / n_{i.}` and `q̄_{jj'} = 1 / n_{.j}` when `j ≠ j'`,
+the index (13) reduces to `C - ∑ n_{ij}² / (n_{i.} n_{.j})`. The `C` classes of `V` are not empty.
+-/
 theorem equation14 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hw : Function.Surjective w) :
     crossProduct (proximity u (reciprocalWeight u)) (proximity w (reciprocalWeightNe w)) ψ =
-      Fintype.card κ - ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) ^ 2 / (classSize u i * classSize w j) := by
+      Fintype.card κ -
+        ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) ^ 2 / (classSize u i * classSize w j) := by
   rw [equation13 u w _ _ ψ (fun i i' h => reciprocalWeight_ne u h) (reciprocalWeightNe_self w)]
   have h1 : ∀ i j, ∑ j' with j' ≠ j, (cell u (w ∘ ψ) i j : ℝ) * cell u (w ∘ ψ) i j' *
       reciprocalWeight u i i * reciprocalWeightNe w j j' =
@@ -222,7 +226,8 @@ theorem equation14 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hw : Funct
   simp only [← sum_div, h2, sum_const, card_univ, nsmul_eq_mul, mul_one]
 
 omit [DecidableEq S] in
-/-- **Section 3.1** (`eq15`), the chi-square statistic: `χ² = n (∑ n_{ij}² / (n_{i.} n_{.j}) - 1)`. -/
+/-- **Section 3.1** (`eq15`), the chi-square statistic: `χ² = n (∑ n_{ij}² / (n_{i.} n_{.j}) - 1)`.
+-/
 theorem chiSquare_eq (u : S → ι) (v : S → κ) :
     chiSquare u v = Fintype.card S *
       (∑ i, ∑ j, (cell u v i j : ℝ) ^ 2 / (classSize u i * classSize v j) - 1) := by
@@ -273,8 +278,9 @@ theorem chiSquare_inv (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
   rw [chiSquare, chiSquare, sum_comm, classSize_comp, classSize_comp]
   simp only [cell_inv, mul_comm (classSize w _ : ℝ)]
 
-/-- Eq. (15), starting with the pairs of type (iii): a similar equivalence results with `R` in place of
-`C`, for the weights `p̄_{ii'} = 1 / n_{i.}` when `i ≠ i'` and `q̄_{jj} = 1 / n_{.j}`. -/
+/-- **Eq. (15)** (`eq15`), starting with the pairs of type (iii): a similar equivalence results with
+`R` in place of `C`, for the weights `p̄_{ii'} = 1 / n_{i.}` when `i ≠ i'` and
+`q̄_{jj} = 1 / n_{.j}`. -/
 theorem equation15_typeIII (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hu : Function.Surjective u) :
     chiSquare u (w ∘ ψ) = -(Fintype.card S : ℝ) *
         crossProduct (proximity u (reciprocalWeightNe u)) (proximity w (reciprocalWeight w)) ψ +
@@ -283,8 +289,8 @@ theorem equation15_typeIII (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hu
 
 /-! ### The Goodman-Kruskal statistic -/
 
-/-- **Eq. (16)** (`eq16`): with `p̄_{ii} = 1 / n_{i.}` and `q̄_{jj'} = 1` when `j ≠ j'`, the index (13) is
-`n - ∑ n_{ij}² / n_{i.}`. -/
+/-- **Eq. (16)** (`eq16`): with `p̄_{ii} = 1 / n_{i.}` and `q̄_{jj'} = 1` when `j ≠ j'`, the index
+(13) is `n - ∑ n_{ij}² / n_{i.}`. -/
 theorem equation16 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     crossProduct (proximity u (reciprocalWeight u)) (proximity w different) ψ =
       Fintype.card S - ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) ^ 2 / classSize u i := by
@@ -298,8 +304,8 @@ theorem equation16 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
   simp only [h1, sum_sub_distrib]
   rw [sum_cell_cast]
 
-/-- **Eq. (17)** (`eq17`): `τ_b = (-n / (n² - ∑ n_{.j}²)) Γ(ψ₀) + 1`, for the index of (16). The partition
-`V` has at least two classes: otherwise `τ_b` is a quotient by 0. -/
+/-- **Eq. (17)** (`eq17`): `τ_b = (-n / (n² - ∑ n_{.j}²)) Γ(ψ₀) + 1`, for the index of (16). The
+partition `V` has at least two classes: otherwise `τ_b` is a quotient by 0. -/
 theorem equation17 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hw : ∃ x y, w x ≠ w y) :
     tauB u (w ∘ ψ) = -(Fintype.card S : ℝ) /
         ((Fintype.card S : ℝ) ^ 2 - ∑ j, (classSize w j : ℝ) ^ 2) *

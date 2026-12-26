@@ -28,8 +28,8 @@ open scoped BigOperators
 
 /-! ### Two partitions and their contingency table (Section 2)
 
-A partition of the finite set `S` of objects into classes labelled by `ι` is the map `u : S → ι` that
-gives each object its class: `u_i = {x | u x = i}`. -/
+A partition of the finite set `S` of objects into classes labelled by `ι` is the map `u : S → ι`
+that gives each object its class: `u_i = {x | u x = i}`. -/
 
 section Tables
 
@@ -52,7 +52,8 @@ def Together (u : S → ι) (p : Finset S) : Prop := ∀ x ∈ p, ∀ y ∈ p, u
 instance (u : S → ι) : DecidablePred (Together u) := fun p =>
   inferInstanceAs (Decidable (∀ x ∈ p, ∀ y ∈ p, u x = u y))
 
-/-- The number of object pairs of type (i): in the same class in `U` and in the same class in `V`. -/
+/-- The number of object pairs of type (i): in the same class in `U` and in the same class in `V`.
+-/
 def typeI (u : S → ι) (v : S → κ) : ℕ := #{p ∈ pairs S | Together u p ∧ Together v p}
 
 /-- The number of object pairs of type (ii): in different classes in `U` and in `V`. -/
@@ -120,8 +121,8 @@ section Matrices
 
 variable {S ι κ : Type*} [Fintype S] [DecidableEq S]
 
-/-- The matrix of Table 5: `0` on the main diagonal, and the weight `w i i'` for two distinct objects
-in the classes `i` and `i'`. -/
+/-- The matrix of Table 5: `0` on the main diagonal, and the weight `w i i'` for two distinct
+objects in the classes `i` and `i'`. -/
 def proximity (u : S → ι) (w : ι → ι → ℝ) (r s : S) : ℝ := if r = s then 0 else w (u r) (u s)
 
 /-- The weights of Table 4: `1` within a class and `0` between two classes. -/
@@ -179,8 +180,8 @@ noncomputable def con (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℕ :=
 noncomputable def dis (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℕ :=
   #{t ∈ triples S | order P t * order Q (mapTriple ψ t) = -1}
 
-/-- `Λ(ψ) = ∑ p̃_{rst} q̃_{ψ(r)ψ(s)ψ(t)}`, over the triples of distinct objects, for the three-argument
-functions `p̃_{rst} = sign(p_{rs} - p_{rt})` and `q̃`. -/
+/-- `Λ(ψ) = ∑ p̃_{rst} q̃_{ψ(r)ψ(s)ψ(t)}`, over the triples of distinct objects, for the
+three-argument functions `p̃_{rst} = sign(p_{rs} - p_{rt})` and `q̃`. -/
 noncomputable def tripleProduct (P Q : S → S → ℝ) (ψ : Equiv.Perm S) : ℝ :=
   ∑ t ∈ triples S, order P t * order Q (mapTriple ψ t)
 

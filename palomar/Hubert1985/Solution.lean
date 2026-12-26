@@ -44,8 +44,8 @@ theorem table2 (u : S → ι) (v : S → κ) :
     equation1_choose u v, table2_disagreements u v⟩
 
 omit [DecidableEq S] [Fintype ι] [Fintype κ] in
-/-- Section 2: Rand's index `A / C(n, 2)` is the probability that the two partitions agree on a pair of
-objects picked at random. -/
+/-- Section 2: Rand's index `A / C(n, 2)` is the probability that the two partitions agree on a pair
+of objects picked at random. -/
 theorem rand_eq_probability (u : S → ι) (v : S → κ) :
     (uniformOn (pairs S : Set (Finset S))).real {p | Together u p ↔ Together v p} =
       agreements u v / numPairs S :=
@@ -58,8 +58,8 @@ theorem equation2 (u : S → ι) (v : S → κ) :
     nullMean u v withinBoth = within u * within v / numPairs S :=
   Hubert1985.equation2 u v
 
-/-- Section 2.1: the expected number of objects in a cell, and the expected number of object pairs of
-type (i) in a cell. -/
+/-- Section 2.1: the expected number of objects in a cell, and the expected number of object pairs
+of type (i) in a cell. -/
 theorem cell_means (u : S → ι) (v : S → κ) (i : ι) (j : κ) :
     nullMean u v (fun u' v' => (cell u' v' i j : ℝ)) =
         classSize u i * classSize v j / Fintype.card S ∧
@@ -73,18 +73,18 @@ theorem equation3 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
       1 + 2 * (within u * within v) / numPairs S ^ 2 - (within u + within v) / numPairs S :=
   Hubert1985.equation3 hn u v
 
-/-- **Eq. (5)**: the adjusted Rand index is Rand's index in the form (4), with the maximum index 1. It is
-bounded above by 1, and its expectation is 0. -/
+/-- **Eq. (5)**: the adjusted Rand index is Rand's index in the form (4), with the maximum index 1.
+It is bounded above by 1, and its expectation is 0. -/
 theorem equation5 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
     corrected (agreements u v / numPairs S) 1
         (nullMean u v fun u' v' => agreements u' v' / numPairs S) = adjustedRand u v ∧
       adjustedRand u v ≤ 1 ∧ nullMean u v adjustedRand = 0 :=
   ⟨Hubert1985.equation5 hn u v, adjustedRand_le_one u v, nullMean_adjustedRand u v⟩
 
-/-- Section 2.1: with a raw index based on the pairs of types (iii) and (iv), and the minimum index 0 in
-place of the maximum, the form (4) is (5) for `D`, the pairs of both types. For the pairs of type
-(iii) alone, or of type (iv) alone, the bound `∑ C(n_{.j}, 2)`, or `∑ C(n_{i.}, 2)`, takes the place
-of the mean of the two. -/
+/-- Section 2.1: with a raw index based on the pairs of types (iii) and (iv), and the minimum index
+0 in place of the maximum, the form (4) is (5) for `D`, the pairs of both types. For the pairs of
+type (iii) alone, or of type (iv) alone, the bound `∑ C(n_{.j}, 2)`, or `∑ C(n_{i.}, 2)`, takes the
+place of the mean of the two. -/
 theorem corrected_reversed (u : S → ι) (v : S → κ) :
     corrected (disagreements u v) 0 (nullMean u v fun u' v' => (disagreements u' v' : ℝ)) =
         adjustedRand u v ∧
@@ -105,8 +105,8 @@ theorem equation7 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
         (∑ i, (classSize u i : ℝ) ^ 2 + ∑ j, (classSize v j : ℝ) ^ 2) / (Fintype.card S - 1) :=
   Hubert1985.equation7 hn u v
 
-/-- Section 2.2: the value (6) of Morey and Agresti for this expectation is less than (7), exactly when
-each partition has at least two classes, and the difference. -/
+/-- Section 2.2: the value (6) of Morey and Agresti for this expectation is less than (7), exactly
+when each partition has at least two classes, and the difference. -/
 theorem equation7_sub_equation6 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
     nullMean u v (fun u' v' => ∑ i, ∑ j, (cell u' v' i j : ℝ) ^ 2) -
         ∑ i, ∑ j, (classSize u i : ℝ) ^ 2 * (classSize v j : ℝ) ^ 2 / (Fintype.card S : ℝ) ^ 2 =
@@ -118,8 +118,8 @@ theorem equation7_sub_equation6 (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : 
       (∃ x y, u x ≠ u y) ∧ ∃ x y, v x ≠ v y) :=
   ⟨Hubert1985.equation7_sub_equation6 hn u v, equation6_lt_equation7_iff hn u v⟩
 
-/-- **Table 3**: Rand's index, its expectation from (3) and the adjusted Rand index for the example of Rand
-(1971). -/
+/-- **Table 3**: Rand's index, its expectation from (3) and the adjusted Rand index for the example
+of Rand (1971). -/
 theorem table3 :
     cell (![0, 0, 0, 1, 1, 1] : Fin 6 → Fin 2) (![0, 0, 1, 1, 1, 2] : Fin 6 → Fin 3) =
         ![![2, 1, 0], ![0, 2, 1]] ∧
@@ -133,15 +133,15 @@ theorem table3 :
 
 /-! ### Section 3: comparing two proximity matrices -/
 
-/-- **Eqs. (8) and (9)**: for the 0-1 matrices of Table 4, the cross product counts the ordered object
-pairs of type (i). -/
+/-- **Eqs. (8) and (9)**: for the 0-1 matrices of Table 4, the cross product counts the ordered
+object pairs of type (i). -/
 theorem equation9 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     crossProduct (proximity u same) (proximity w same) ψ =
       ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) :=
   Hubert1985.equation9 u w ψ
 
-/-- Section 3.0.2: the regression coefficient `b_QP`, in the prediction of the off-diagonal entries of `Q`
-from those of `P` by least squares. The entries of `P` are not all equal. -/
+/-- Section 3.0.2: the regression coefficient `b_QP`, in the prediction of the off-diagonal entries
+of `Q` from those of `P` by least squares. The entries of `P` are not all equal. -/
 theorem regression_bQP (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) (h0 : within u ≠ 0)
     (h1 : within u ≠ numPairs S) (b : ℝ) :
     (∃ a, IsLeastSquaresLine (univ : Finset S).offDiag (fun x => proximity u same x.1 x.2)
@@ -166,8 +166,8 @@ theorem equation15 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hw : Funct
       Fintype.card S * (Fintype.card κ - 1) :=
   Hubert1985.equation15 u w ψ hw
 
-/-- **Eqs. (16) and (17)**: with the weights `p̄_{ii} = 1 / n_{i.}` and `q̄_{jj'} = 1` for `j ≠ j'`, the
-index is a linear transformation of the Goodman-Kruskal statistic `τ_b`. -/
+/-- **Eqs. (16) and (17)**: with the weights `p̄_{ii} = 1 / n_{i.}` and `q̄_{jj'} = 1` for `j ≠ j'`,
+the index is a linear transformation of the Goodman-Kruskal statistic `τ_b`. -/
 theorem equation17 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) (hw : ∃ x y, w x ≠ w y) :
     tauB u (w ∘ ψ) = -(Fintype.card S : ℝ) /
         ((Fintype.card S : ℝ) ^ 2 - ∑ j, (classSize w j : ℝ) ^ 2) *
@@ -184,8 +184,8 @@ theorem table_law (u : S → ι) (w : S → κ) (t : ι → κ → ℕ)
         ((Fintype.card S)! * ∏ i, ∏ j, ((t i j)! : ℝ)) :=
   Hubert1985.table_law u w t hrow hcol
 
-/-- Section 3.2: the null model of Section 2 and the random permutations give each function of the table the
-same mean. -/
+/-- Section 3.2: the null model of Section 2 and the random permutations give each function of the
+table the same mean. -/
 theorem nullMean_eq_expect_perm (u : S → ι) (w : S → κ) (F : (ι → κ → ℕ) → ℝ) :
     nullMean u w (fun u' v' => F (cell u' v')) = 𝔼 ψ : Equiv.Perm S, F (cell u (w ∘ ψ)) :=
   Hubert1985.nullMean_eq_expect_perm u w F
@@ -199,8 +199,9 @@ theorem expect_crossProduct (u : S → ι) (w : S → κ) (p : ι → ι → ℝ
           ∑ j, classSize w j * q j j) :=
   Hubert1985.expect_crossProduct u w p q
 
-/-- Section 3.1: the expectation of the index (12) is `R C`, for the `R` classes of `U` and the `C` classes
-of `V`. Every class has at least two objects: otherwise a term of (12) is a quotient by 0. -/
+/-- Section 3.1: the expectation of the index (12) is `R C`, for the `R` classes of `U` and the `C`
+classes of `V`. Every class has at least two objects: otherwise a term of (12) is a quotient by 0.
+-/
 theorem expect_equation12 [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ classSize u i)
     (hw : ∀ j, 2 ≤ classSize w j) :
     𝔼 ψ : Equiv.Perm S, ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) /
@@ -214,7 +215,8 @@ theorem expect_equation12 [Nonempty S] (u : S → ι) (w : S → κ) (hu : ∀ i
 theorem expect_chiSquare (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ)
     (hu : Function.Surjective u) (hw : Function.Surjective w) :
     𝔼 ψ : Equiv.Perm S, chiSquare u (w ∘ ψ) =
-      Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) / (Fintype.card S - 1) :=
+      Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) /
+        (Fintype.card S - 1) :=
   Hubert1985.expect_chiSquare hn u w hu hw
 
 /-- Section 3.3: the expectation of the Goodman-Kruskal statistic `τ_b`. -/
@@ -224,10 +226,11 @@ theorem expect_tauB (u : S → ι) (w : S → κ) (hu : Function.Surjective u) (
 
 /-! ### Section 4: comparison measures based on object triples -/
 
-/-- **Eqs. (18) and (19)**: the difference between the numbers of concordant and discordant triples, as a
-cross product of three-argument functions and from the contingency table. -/
+/-- **Eqs. (18) and (19)**: the difference between the numbers of concordant and discordant triples,
+as a cross product of three-argument functions and from the contingency table. -/
 theorem equation19 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    (con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ =
+    (con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ =
         tripleProduct (proximity u same) (proximity w same) ψ ∧
       (con (proximity u same) (proximity w same) ψ : ℝ) -
           dis (proximity u same) (proximity w same) ψ =
@@ -236,9 +239,11 @@ theorem equation19 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
           ∑ i, ∑ j, ((classSize u i : ℝ) - 1) * (classSize w j - 1) * cell u (w ∘ ψ) i j) :=
   ⟨con_sub_dis _ _ ψ, Hubert1985.equation19 u w ψ⟩
 
-/-- **Eq. (20)**: the form of (19) that compares with the numerator of the adjusted Rand index, Eq. (21). -/
+/-- **Eq. (20)**: the form of (19) that compares with the numerator of the adjusted Rand index, Eq.
+(21). -/
 theorem equation20 (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    (con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ =
+    (con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ =
       4 * ((Fintype.card S : ℝ) - 1) * ∑ i, ∑ j, (((cell u (w ∘ ψ) i j).choose 2 : ℝ) -
         ((classSize u i).choose 2 : ℝ) * (classSize w j).choose 2 / (Fintype.card S).choose 2 *
           (cell u (w ∘ ψ) i j / ((classSize u i : ℝ) * classSize w j / Fintype.card S))) :=
@@ -264,8 +269,8 @@ theorem bounds_ii_iii (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
         2 * ∑ i, (classSize u i : ℝ) * (classSize u i - 1) * (Fintype.card S - classSize u i) :=
   ⟨bound_ii _ _ ψ, con_add_dis u w ψ, bound_iii u⟩
 
-/-- Section 4.2: the index based on (iii) is the regression coefficient in predicting the order information
-of `Q` from that of `P`. Some triple is untied in `P`. -/
+/-- Section 4.2: the index based on (iii) is the regression coefficient in predicting the order
+information of `Q` from that of `P`. Some triple is untied in `P`. -/
 theorem regression_iii (P Q : S → S → ℝ) (ψ : Equiv.Perm S)
     (hP : ∑ t ∈ triples S, |order P t| ≠ 0) (b : ℝ) :
     (∃ a, IsLeastSquaresLine (triples S) (order P) (fun t => order Q (mapTriple ψ t)) a b) ↔
@@ -275,7 +280,8 @@ theorem regression_iii (P Q : S → S → ℝ) (ψ : Equiv.Perm S)
 omit [Fintype ι] [Fintype κ] in
 /-- Section 4.2: with the bound (i), the index is less than 1 for all pairs of partitions. -/
 theorem index_i_lt_one (hn : 3 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    ((con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ) /
+    ((con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ) /
       ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) < 1 :=
   Hubert1985.index_i_lt_one hn u w ψ
 
@@ -285,10 +291,11 @@ theorem expect_index (P Q : S → S → ℝ) :
         ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) = 0 ∧
       𝔼 ψ : Equiv.Perm S, ((con P Q ψ : ℝ) - dis P Q ψ) / ∑ t ∈ triples S, |order P t| = 0 ∧
       𝔼 ψ : Equiv.Perm S, ((con P Q ψ : ℝ) - dis P Q ψ) / ∑ t ∈ triples S, |order Q t| = 0 :=
-  ⟨(Hubert1985.expect_index P Q).1, (Hubert1985.expect_index P Q).2.1, (Hubert1985.expect_index P Q).2.2.1⟩
+  ⟨(Hubert1985.expect_index P Q).1, (Hubert1985.expect_index P Q).2.1,
+    (Hubert1985.expect_index P Q).2.2.1⟩
 
-/-- Section 4.2: the index with the bound (ii) is not corrected for chance. For three objects and the class
-sizes `(2, 1)` in both partitions, its expectation is `-1/3`. -/
+/-- Section 4.2: the index with the bound (ii) is not corrected for chance. For three objects and
+the class sizes `(2, 1)` in both partitions, its expectation is `-1/3`. -/
 theorem expect_index_ii :
     𝔼 ψ : Equiv.Perm (Fin 3),
       ((con (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)

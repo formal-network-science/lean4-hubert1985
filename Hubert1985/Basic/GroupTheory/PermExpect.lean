@@ -13,13 +13,13 @@ public import Mathlib.Tactic.Ring
 /-! # Averages over a random permutation
 
 For a finite group `G` that acts transitively on a finite type `X`, the average of `F (g • x)` over
-`g : G` is the average of `F` over `X`, whatever `x` is (`MulAction.expect_smul`). For the group of the
-permutations of a finite type:
+`g : G` is the average of `F` over `X`, whatever `x` is (`MulAction.expect_smul`). For the group of
+the permutations of a finite type:
 
 * the average of a function of the images of finitely many distinct points is its average over all
   injective choices of the images (`Equiv.Perm.expect_embedding`);
-* the average of `f (ψ r) (ψ s)`, for `r ≠ s`, is the average of `f` over the ordered pairs of distinct
-  points (`Equiv.Perm.expect_apply_apply`);
+* the average of `f (ψ r) (ψ s)`, for `r ≠ s`, is the average of `f` over the ordered pairs of
+  distinct points (`Equiv.Perm.expect_apply_apply`);
 * the average of a function of `ψ r`, `ψ s` and `ψ t` that changes its sign when its last two
   arguments are exchanged is zero (`Equiv.Perm.expect_eq_zero_of_antisymm`). -/
 

@@ -109,7 +109,8 @@ theorem rawIndex_not_corrected (k : Fin 6) :
   · change nullMean _ _ (fun u' v' => ((agreements u' v' : ℝ) - disagreements u' v') /
         numPairs (Fin 4)) = nullMean _ _ (fun u' v' => ((agreements u' v' : ℝ) -
           disagreements u' v') / numPairs (Fin 4)) at h1
-    rw [nullMean_difference hn, nullMean_difference hn, equation3 hn, equation3 hn, w1, w2, hN] at h1
+    rw [nullMean_difference hn, nullMean_difference hn, equation3 hn, equation3 hn, w1, w2,
+      hN] at h1
     norm_num at h1
   · change nullMean _ _ (fun u' v' => withinBoth u' v' / within u') =
       nullMean _ _ (fun u' v' => withinBoth u' v' / within u') at h1
@@ -132,24 +133,26 @@ theorem agreements_add_disagreements_cast (u : S → ι) (v : S → κ) :
   rw [numPairs]; exact_mod_cast agreements_add_disagreements u v
 
 omit [Fintype ι] [Fintype κ] in
-/-- **Section 2** (`sec2-bounds`): the raw indices lie within fixed bounds. Rand's index is between 0
-and 1. -/
+/-- **Section 2** (`sec2-bounds`): the raw indices lie within fixed bounds. Rand's index is between
+0 and 1. -/
 theorem rand_mem_Icc (u : S → ι) (v : S → κ) :
     (agreements u v : ℝ) / numPairs S ∈ Set.Icc 0 1 := by
   have h := agreements_add_disagreements_cast u v
   have hD : (0 : ℝ) ≤ disagreements u v := by positivity
-  exact ⟨div_nonneg (by positivity) numPairs_nonneg, div_le_one_of_le₀ (by linarith) numPairs_nonneg⟩
+  exact ⟨div_nonneg (by positivity) numPairs_nonneg,
+    div_le_one_of_le₀ (by linarith) numPairs_nonneg⟩
 
 omit [Fintype ι] [Fintype κ] in
-/-- `D / C(n, 2)` is between 0 and 1. -/
+/-- **Section 2** (`sec2-bounds`): `D / C(n, 2)` is between 0 and 1. -/
 theorem disagreement_mem_Icc (u : S → ι) (v : S → κ) :
     (disagreements u v : ℝ) / numPairs S ∈ Set.Icc 0 1 := by
   have h := agreements_add_disagreements_cast u v
   have hA : (0 : ℝ) ≤ agreements u v := by positivity
-  exact ⟨div_nonneg (by positivity) numPairs_nonneg, div_le_one_of_le₀ (by linarith) numPairs_nonneg⟩
+  exact ⟨div_nonneg (by positivity) numPairs_nonneg,
+    div_le_one_of_le₀ (by linarith) numPairs_nonneg⟩
 
 omit [Fintype ι] [Fintype κ] in
-/-- `(A - D) / C(n, 2)` is between -1 and 1. -/
+/-- **Section 2** (`sec2-bounds`): `(A - D) / C(n, 2)` is between -1 and 1. -/
 theorem difference_mem_Icc (u : S → ι) (v : S → κ) :
     ((agreements u v : ℝ) - disagreements u v) / numPairs S ∈ Set.Icc (-1) 1 := by
   have h1 := rand_mem_Icc u v
@@ -157,24 +160,25 @@ theorem difference_mem_Icc (u : S → ι) (v : S → κ) :
   rw [sub_div]
   exact ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩
 
-/-- Wallace's first index is between 0 and 1. -/
+/-- **Section 2** (`sec2-bounds`): Wallace's first index is between 0 and 1. -/
 theorem wallace_mem_Icc (u : S → ι) (v : S → κ) : withinBoth u v / within u ∈ Set.Icc 0 1 :=
   ⟨div_nonneg (withinBoth_nonneg u v) (within_nonneg u),
     div_le_one_of_le₀ (withinBoth_le_left u v) (within_nonneg u)⟩
 
-/-- Wallace's second index is between 0 and 1. -/
+/-- **Section 2** (`sec2-bounds`): Wallace's second index is between 0 and 1. -/
 theorem wallace_mem_Icc' (u : S → ι) (v : S → κ) : withinBoth u v / within v ∈ Set.Icc 0 1 :=
   ⟨div_nonneg (withinBoth_nonneg u v) (within_nonneg v),
     div_le_one_of_le₀ (withinBoth_le_right u v) (within_nonneg v)⟩
 
-/-- The measure of Fowlkes and Mallows is between 0 and 1. -/
+/-- **Section 2** (`sec2-bounds`): the measure of Fowlkes and Mallows is between 0 and 1. -/
 theorem fowlkesMallows_mem_Icc (u : S → ι) (v : S → κ) :
     withinBoth u v / √(within u * within v) ∈ Set.Icc 0 1 :=
   ⟨div_nonneg (withinBoth_nonneg u v) (Real.sqrt_nonneg _),
     div_le_one_of_le₀ (withinBoth_le_sqrt u v) (Real.sqrt_nonneg _)⟩
 
-/-- The marginal sums can keep a raw index from its bound: Rand's index is less than 1 for all the
-partitions with given class sizes when `∑ C(n_{i.}, 2) ≠ ∑ C(n_{.j}, 2)`. -/
+/-- **Section 2** (`sec2-bounds`): the marginal sums can keep a raw index from its bound: Rand's
+index is less than 1 for all the partitions with given class sizes when
+`∑ C(n_{i.}, 2) ≠ ∑ C(n_{.j}, 2)`. -/
 theorem rand_lt_one (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) (h : within u ≠ within v) :
     (agreements u v : ℝ) / numPairs S < 1 := by
   rw [div_lt_one (numPairs_pos hn), equation1_choose]

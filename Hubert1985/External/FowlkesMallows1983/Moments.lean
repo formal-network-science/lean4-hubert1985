@@ -11,10 +11,11 @@ American Statistical Association 78 (1983), 553-569, Appendix (p. 568): when the
 independent and their cluster sizes are fixed, the matrix `M = [m_{ij}]` of the numbers of common
 objects has the generalized hypergeometric distribution, `m_{ij}` has the factorial moments
 `E(m_{ij}^{(p)}) = a_i^{(p)} b_j^{(p)} / n^{(p)}`, and hence `T = ∑ m_{ij}^{(2)}` has the mean
-`P Q / n^{(2)}`, where `P = ∑ a_i^{(2)}`, `Q = ∑ b_j^{(2)}`, and `x^{(p)} = x (x - 1) ⋯ (x - p + 1)`.
+`P Q / n^{(2)}`, where `P = ∑ a_i^{(2)}`, `Q = ∑ b_j^{(2)}`, and
+`x^{(p)} = x (x - 1) ⋯ (x - p + 1)`.
 
-* `nullMean_eq_expect_perm`: the table of a random pair of partitions has the law of the table of `U`
-  and `V ∘ ψ`, for a random permutation `ψ`.
+* `nullMean_eq_expect_perm`: the table of a random pair of partitions has the law of the table of
+  `U` and `V ∘ ψ`, for a random permutation `ψ`.
 * `FowlkesMallows1983.hypergeometric_law`: the probability of each table.
 * `FowlkesMallows1983.factorial_moment` and `FowlkesMallows1983.mean_T`. -/
 
@@ -49,8 +50,8 @@ theorem expect_classSize_eq (v : S → κ) (G : (S → κ) → ℝ) :
   refine expect_congr (filter_congr fun g _ => ?_) fun _ _ => rfl
   exact funext_iff
 
-/-- The null model is an average over the permutations of the rows: the table of a random pair of
-partitions has the law of the table of `U` and `V ∘ ψ`. -/
+/-- **Section 3.2** (`sec3.2-partitions`): the null model is an average over the permutations of the
+rows: the table of a random pair of partitions has the law of the table of `U` and `V ∘ ψ`. -/
 theorem nullMean_eq_expect_perm (u : S → ι) (v : S → κ) (F : (ι → κ → ℕ) → ℝ) :
     nullMean u v (fun u' v' => F (cell u' v')) = 𝔼 ψ : Equiv.Perm S, F (cell u (v ∘ ψ)) := by
   have h : nullModel u v = ({u' | classSize u' = classSize u} : Finset (S → ι)) ×ˢ
@@ -92,8 +93,8 @@ theorem card_filter_cell_eq (u : S → ι) (t : ι → κ → ℕ) (ht : ∀ i, 
   rw [Fintype.card_filter_card_fiber_mul_prod_factorial (t i) (by
     rw [ht, classSize, Fintype.card_subtype]), Fintype.card_subtype, classSize]
 
-/-- **The generalized hypergeometric distribution**: under the null model, the table `t` with the
-margins of the table of `U` and `V` has the probability
+/-- **Fowlkes and Mallows (1983)** (`fm1983:law`): the generalized hypergeometric distribution:
+under the null model, the table `t` with the margins of the table of `U` and `V` has the probability
 `∏ n_{i.}! ∏ n_{.j}! / (n! ∏ t_{ij}!)`. -/
 theorem hypergeometric_law (u : S → ι) (v : S → κ) (t : ι → κ → ℕ)
     (hrow : ∀ i, ∑ j, t i j = classSize u i) (hcol : ∀ j, ∑ i, t i j = classSize v j) :
@@ -111,7 +112,8 @@ theorem hypergeometric_law (u : S → ι) (v : S → κ) (t : ι → κ → ℕ)
   have h3 := Fintype.card_filter_card_fiber_mul_prod_factorial (α := S) (classSize v)
     (sum_classSize v)
   have h4 : ({g : S → κ | ∀ b, #{a | g a = b} = classSize v b} : Finset (S → κ)) =
-      ({v' | classSize v' = classSize v} : Finset (S → κ)) := filter_congr fun g _ => funext_iff.symm
+      ({v' | classSize v' = classSize v} : Finset (S → κ)) :=
+    filter_congr fun g _ => funext_iff.symm
   rw [h4] at h3
   rw [h1]
   have h2' : (#{v' : S → κ | cell u v' = t} : ℝ) * ∏ i, ∏ j, ((t i j)! : ℝ) =
@@ -127,7 +129,8 @@ theorem hypergeometric_law (u : S → ι) (v : S → κ) (t : ι → κ → ℕ)
   rw [← h2', ← h3']
   field_simp
 
-/-- Under the null model, every table has the margins of the table of `U` and `V`. -/
+/-- **Fowlkes and Mallows (1983)** (`fm1983:law`): under the null model, every table has the margins
+of the table of `U` and `V`. -/
 theorem margins (u : S → ι) (v : S → κ) {p : (S → ι) × (S → κ)} (hp : p ∈ nullModel u v) :
     (∀ i, ∑ j, cell p.1 p.2 i j = classSize u i) ∧ ∀ j, ∑ i, cell p.1 p.2 i j = classSize v j := by
   obtain ⟨h1, h2⟩ : classSize p.1 = classSize u ∧ classSize p.2 = classSize v := by
@@ -147,7 +150,7 @@ theorem descFactorial_card (q : S → Prop) [DecidablePred q] (p : ℕ) :
       left_inv := fun e => by ext; rfl
       right_inv := fun e => by ext; rfl }
 
-/-- **The factorial moments of the cells**:
+/-- **Fowlkes and Mallows (1983)** (`fm1983:moments`): the factorial moments of the cells:
 `E(m_{ij}^{(p)}) = a_i^{(p)} b_j^{(p)} / n^{(p)}`. -/
 theorem factorial_moment (u : S → ι) (v : S → κ) (p : ℕ) (i : ι) (j : κ) :
     nullMean u v (fun u' v' => ((cell u' v' i j).descFactorial p : ℝ)) =
@@ -179,7 +182,8 @@ theorem factorial_moment (u : S → ι) (v : S → κ) (p : ℕ) (i : ι) (j : �
   simp_rw [h2]
   rw [← sum_mul, sum_boole, hu, mul_div_assoc]
 
-/-- **The mean of `T`**: `E(∑ m_{ij}^{(2)}) = ∑ a_i^{(2)} ∑ b_j^{(2)} / n^{(2)}`. -/
+/-- **Fowlkes and Mallows (1983)** (`fm1983:moments`): the mean of `T`:
+`E(∑ m_{ij}^{(2)}) = ∑ a_i^{(2)} ∑ b_j^{(2)} / n^{(2)}`. -/
 theorem mean_T (u : S → ι) (v : S → κ) :
     nullMean u v (fun u' v' => ∑ i, ∑ j, ((cell u' v' i j).descFactorial 2 : ℝ)) =
       (∑ i, ((classSize u i).descFactorial 2 : ℝ)) * (∑ j, ((classSize v j).descFactorial 2 : ℝ)) /

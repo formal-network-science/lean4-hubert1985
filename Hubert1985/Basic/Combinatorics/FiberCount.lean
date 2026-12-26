@@ -11,10 +11,11 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 The maps `f : α → β` between finite types whose fibre over each `b` has `k b` elements.
 
 * `Equiv.Perm.exists_comp_eq`: a permutation of `α` takes one such map to any other.
-* `Equiv.Perm.expect_comp`: for a random permutation `ψ`, the map `f ∘ ψ` is uniform among the maps with
-  the fibre sizes of `f`.
+* `Equiv.Perm.expect_comp`: for a random permutation `ψ`, the map `f ∘ ψ` is uniform among the maps
+  with the fibre sizes of `f`.
 * `Fintype.exists_card_fiber_eq`: such a map exists when `∑ b, k b = |α|`.
-* `Fintype.card_filter_card_fiber_mul_prod_factorial`: their number times `∏ b, (k b)!` is `|α|!`. -/
+* `Fintype.card_filter_card_fiber_mul_prod_factorial`: their number times `∏ b, (k b)!` is
+  `|α|!`. -/
 
 @[expose] public section
 
@@ -42,7 +43,7 @@ theorem card_filter_comp_eq (f : α → β) (σ : Equiv.Perm α) (b : β) :
     #{a | (f ∘ σ) a = b} = #{a | f a = b} :=
   card_equiv σ (by simp)
 
-/-- For a random permutation `ψ`, the map `f ∘ ψ` is uniform among the maps with the fibre sizes of
+/-- For a random permutation `ψ`, the map `f ∘ ψ` is uniform among the maps the fibre sizes of
 `f`. -/
 theorem expect_comp (f : α → β) (G : (α → β) → ℝ) :
     𝔼 ψ : Equiv.Perm α, G (f ∘ ψ) = 𝔼 g with ∀ b, #{a | g a = b} = #{a | f a = b}, G g := by

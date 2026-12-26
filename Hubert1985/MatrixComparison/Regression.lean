@@ -26,8 +26,8 @@ variable {S ι κ : Type*} [Fintype S] [DecidableEq S] [Fintype ι] [DecidableEq
 noncomputable def bQP (u : S → ι) (v : S → κ) : ℝ :=
   (withinBoth u v - within u * within v / numPairs S) / (within u * (1 - within u / numPairs S))
 
-/-- The regression coefficient `b_PQ`, for the prediction of the entries of `P` from those of `Q`: the
-same form with `∑ C(n_{.j}, 2)` in place of `∑ C(n_{i.}, 2)` in the denominator. -/
+/-- The regression coefficient `b_PQ`, for the prediction of the entries of `P` from those of `Q`:
+the same form with `∑ C(n_{.j}, 2)` in place of `∑ C(n_{i.}, 2)` in the denominator. -/
 noncomputable def bPQ (u : S → ι) (v : S → κ) : ℝ :=
   (withinBoth u v - within u * within v / numPairs S) / (within v * (1 - within v / numPairs S))
 
@@ -109,9 +109,27 @@ theorem bPQ_eq_div (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) :
 
 /-! ### The regression coefficients -/
 
-/-- **Section 3.0.2** (`bQP`): the prediction of the entries of `Q` from those of `P` by least squares
-has the regression coefficient `b_QP`. The entries of `P` are not all equal: some pair of objects is
-within a class of `U`, and some is not. -/
+/-- **Section 3.0.2** (`bQP`): `b_QP` is the slope of the least-squares line, the covariation of the
+off-diagonal entries of `P` and `Q` divided by that of `P`. -/
+theorem bQP_eq_slope (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) :
+    bQP u (w ∘ ψ₀) = LeastSquares.slope (univ : Finset S).offDiag
+      (fun x => proximity u same x.1 x.2) (fun x => proximity w same (ψ₀ x.1) (ψ₀ x.2)) := by
+  have hx := covariation_entries_self u 1
+  simp only [Equiv.Perm.coe_one, id_eq] at hx
+  rw [LeastSquares.slope, covariation_entries, hx, bQP_eq_div hn,
+    within_eq_of_classSize_eq (classSize_comp w ψ₀)]
+
+/-- **Section 3.0.2** (`bQP`): `b_PQ` is the slope of the least-squares line for the prediction of
+the entries of `P` from those of `Q`. -/
+theorem bPQ_eq_slope (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) :
+    bPQ u (w ∘ ψ₀) = LeastSquares.slope (univ : Finset S).offDiag
+      (fun x => proximity w same (ψ₀ x.1) (ψ₀ x.2)) (fun x => proximity u same x.1 x.2) := by
+  rw [LeastSquares.slope, LeastSquares.covariation_comm, covariation_entries,
+    covariation_entries_self, bPQ_eq_div hn, within_eq_of_classSize_eq (classSize_comp w ψ₀)]
+
+/-- **Section 3.0.2** (`bQP`): the prediction of the entries of `Q` from those of `P` by least
+squares has the regression coefficient `b_QP`. The entries of `P` are not all equal: some pair of
+objects is within a class of `U`, and some is not. -/
 theorem regression_bQP (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) (h0 : within u ≠ 0)
     (h1 : within u ≠ numPairs S) (b : ℝ) :
     (∃ a, IsLeastSquaresLine (univ : Finset S).offDiag (fun x => proximity u same x.1 x.2)
@@ -127,14 +145,11 @@ theorem regression_bQP (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) (h0 
       (fun x => proximity u same x.1 x.2) ≠ 0 := by
     rw [hx]
     exact mul_ne_zero (by norm_num) (mul_ne_zero h0 (sub_ne_zero.mpr h1.symm))
-  have hs : bQP u (w ∘ ψ₀) = LeastSquares.slope (univ : Finset S).offDiag
-      (fun x => proximity u same x.1 x.2) (fun x => proximity w same (ψ₀ x.1) (ψ₀ x.2)) := by
-    rw [LeastSquares.slope, covariation_entries, hx, bQP_eq_div hn,
-      within_eq_of_classSize_eq (classSize_comp w ψ₀)]
-  simp only [IsLeastSquaresLine, LeastSquares.isLeast_iff _ _ _ hne, hs]
+  simp only [IsLeastSquaresLine, LeastSquares.isLeast_iff _ _ _ hne, bQP_eq_slope hn]
   exact ⟨fun ⟨_, h, _⟩ => h, fun h => ⟨_, h, rfl⟩⟩
 
-/-- The prediction of the entries of `P` from those of `Q` has the regression coefficient `b_PQ`. -/
+/-- **Section 3.0.2** (`bQP`): the prediction of the entries of `P` from those of `Q` has the
+regression coefficient `b_PQ`. -/
 theorem regression_bPQ (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) (h0 : within w ≠ 0)
     (h1 : within w ≠ numPairs S) (b : ℝ) :
     (∃ a, IsLeastSquaresLine (univ : Finset S).offDiag
@@ -150,11 +165,7 @@ theorem regression_bPQ (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S) (h0 
       (fun x => proximity w same (ψ₀ x.1) (ψ₀ x.2)) ≠ 0 := by
     rw [covariation_entries_self]
     exact mul_ne_zero (by norm_num) (mul_ne_zero h0 (sub_ne_zero.mpr h1.symm))
-  have hs : bPQ u (w ∘ ψ₀) = LeastSquares.slope (univ : Finset S).offDiag
-      (fun x => proximity w same (ψ₀ x.1) (ψ₀ x.2)) (fun x => proximity u same x.1 x.2) := by
-    rw [LeastSquares.slope, LeastSquares.covariation_comm, covariation_entries,
-      covariation_entries_self, bPQ_eq_div hn, within_eq_of_classSize_eq (classSize_comp w ψ₀)]
-  simp only [IsLeastSquaresLine, LeastSquares.isLeast_iff _ _ _ hne, hs]
+  simp only [IsLeastSquaresLine, LeastSquares.isLeast_iff _ _ _ hne, bPQ_eq_slope hn]
   exact ⟨fun ⟨_, h, _⟩ => h, fun h => ⟨_, h, rfl⟩⟩
 
 /-! ### Corrections for chance -/
@@ -168,7 +179,8 @@ theorem bQP_eq_corrected (u : S → ι) (v : S → κ) :
   congr 1
   ring
 
-/-- `b_PQ` has the general form (4), with the bound `Q (1 + (P - Q) / N)` as the maximum index. -/
+/-- **Section 3.0.2** (`bQP-corrected`): `b_PQ` has the general form (4), with the bound
+`Q (1 + (P - Q) / N)` as the maximum index. -/
 theorem bPQ_eq_corrected (u : S → ι) (v : S → κ) :
     bPQ u v = corrected (withinBoth u v)
       (within v * (1 + (within u - within v) / numPairs S)) (nullMean u v withinBoth) := by
@@ -177,7 +189,8 @@ theorem bPQ_eq_corrected (u : S → ι) (v : S → κ) :
   ring
 
 omit [DecidableEq S] in
-/-- `P (1 + (Q - P) / N)` is a bound on the number of object pairs of type (i). -/
+/-- **Section 3.0.2** (`bQP-corrected`): `P (1 + (Q - P) / N)` is a bound on the number of object
+pairs of type (i). -/
 theorem withinBoth_le_bQP_bound (u : S → ι) (v : S → κ) :
     withinBoth u v ≤ within u * (1 + (within v - within u) / numPairs S) := by
   have h1 := withinBoth_le_left u v
@@ -194,13 +207,14 @@ theorem withinBoth_le_bQP_bound (u : S → ι) (v : S → κ) :
     · nlinarith [mul_nonneg (sub_nonneg.mpr h5) (sub_nonneg.mpr h3)]
 
 omit [DecidableEq S] in
-/-- `Q (1 + (P - Q) / N)` is a bound on the number of object pairs of type (i). -/
+/-- **Section 3.0.2** (`bQP-corrected`): `Q (1 + (P - Q) / N)` is a bound on the number of object
+pairs of type (i). -/
 theorem withinBoth_le_bPQ_bound (u : S → ι) (v : S → κ) :
     withinBoth u v ≤ within v * (1 + (within u - within v) / numPairs S) := by
   rw [withinBoth_comm]; exact withinBoth_le_bQP_bound v u
 
 omit [DecidableEq S] in
-/-- `b_QP` is bounded above by 1. -/
+/-- **Section 3.0.2** (`bQP-corrected`): `b_QP` is bounded above by 1. -/
 theorem bQP_le_one (u : S → ι) (v : S → κ) : bQP u v ≤ 1 := by
   have h1 := withinBoth_le_bQP_bound u v
   have h2 : 0 ≤ within u * (1 - within u / numPairs S) :=
@@ -212,18 +226,18 @@ theorem bQP_le_one (u : S → ι) (v : S → κ) : bQP u v ≤ 1 := by
   linarith
 
 omit [DecidableEq S] in
-/-- `b_PQ` is bounded above by 1. -/
+/-- **Section 3.0.2** (`bQP-corrected`): `b_PQ` is bounded above by 1. -/
 theorem bPQ_le_one (u : S → ι) (v : S → κ) : bPQ u v ≤ 1 := by
   rw [bPQ_eq]; exact bQP_le_one v u
 
-/-- `b_QP` is corrected for chance: its expectation is 0. -/
+/-- **Section 3.0.2** (`bQP-corrected`): `b_QP` is corrected for chance: its expectation is 0. -/
 theorem nullMean_bQP (u : S → ι) (v : S → κ) : nullMean u v bQP = 0 := by
   rw [← nullMean_corrected u v withinBoth (within u * (1 + (within v - within u) / numPairs S))]
   refine nullMean_congr u v fun u' v' hu hv => ?_
   rw [bQP_eq_corrected, equation2, equation2, within_eq_of_classSize_eq hu,
     within_eq_of_classSize_eq hv]
 
-/-- `b_PQ` is corrected for chance: its expectation is 0. -/
+/-- **Section 3.0.2** (`bQP-corrected`): `b_PQ` is corrected for chance: its expectation is 0. -/
 theorem nullMean_bPQ (u : S → ι) (v : S → κ) : nullMean u v bPQ = 0 := by
   rw [← nullMean_corrected u v withinBoth (within v * (1 + (within u - within v) / numPairs S))]
   refine nullMean_congr u v fun u' v' hu hv => ?_
@@ -239,15 +253,11 @@ theorem geometric_mean_eq_abs_correlation (hn : 2 ≤ Fintype.card S) (u : S →
     √(bQP u (w ∘ ψ₀) * bPQ u (w ∘ ψ₀)) =
       |LeastSquares.correlation (univ : Finset S).offDiag (fun x => proximity u same x.1 x.2)
         (fun x => proximity w same (ψ₀ x.1) (ψ₀ x.2))| := by
-  have hx := covariation_entries_self u 1
-  simp only [Equiv.Perm.coe_one, id_eq] at hx
-  rw [LeastSquares.abs_correlation, LeastSquares.slope, LeastSquares.slope,
-    LeastSquares.covariation_comm _ (fun x : S × S => proximity w same (ψ₀ x.1) (ψ₀ x.2))
-      (fun x => proximity u same x.1 x.2), covariation_entries, hx, covariation_entries_self,
-    bQP_eq_div hn, bPQ_eq_div hn, within_eq_of_classSize_eq (classSize_comp w ψ₀)]
+  rw [LeastSquares.abs_correlation, bQP_eq_slope hn, bPQ_eq_slope hn]
 
-/-- The correlation has the sign of `T - E(T)`: it is the geometric mean of the two regression
-coefficients when `T` is at least its expectation, and its opposite otherwise. -/
+/-- **Section 3.0.2** (`correlation`): the correlation has the sign of `T - E(T)`: it is the
+geometric mean of the two regression coefficients when `T` is at least its expectation, and its
+opposite otherwise. -/
 theorem correlation_nonneg_iff (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ)
     (ψ₀ : Equiv.Perm S) (hu : within u ≠ 0 ∧ within u ≠ numPairs S)
     (hw : within w ≠ 0 ∧ within w ≠ numPairs S) :
@@ -269,25 +279,31 @@ theorem correlation_nonneg_iff (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S
     div_le_iff₀ hN]
   constructor <;> intro h <;> linarith
 
-/-- The correlation is also, in absolute value, the geometric mean of the two indices of Wallace
-corrected for chance: the products of the two pairs of indices are equal. -/
+/-- **Section 3.0.2** (`correlation`): the correlation is also, in absolute value, the geometric
+mean of the two indices of Wallace corrected for chance: the products of the two pairs of indices
+are equal. -/
 theorem bQP_mul_bPQ (u : S → ι) (v : S → κ) :
     bQP u v * bPQ u v =
-      corrected (withinBoth u v) (within u) (nullMean u v withinBoth) *
-        corrected (withinBoth u v) (within v) (nullMean u v withinBoth) := by
-  rw [equation2, bQP, bPQ, corrected, corrected, div_mul_div_comm, div_mul_div_comm]
+      corrected (withinBoth u v / within u) 1
+          (nullMean u v fun u' v' => withinBoth u' v' / within u') *
+        corrected (withinBoth u v / within v) 1
+          (nullMean u v fun u' v' => withinBoth u' v' / within v') := by
+  rw [corrected_wallace, corrected_wallace', equation2, bQP, bPQ, corrected, corrected,
+    div_mul_div_comm, div_mul_div_comm]
   congr 1
   ring
 
-/-- The two constituent components are different: for Table 3, `b_QP` and `b_PQ` are `1/9` and `3/22`,
-and the two corrected indices of Wallace are `1/11` and `1/6`. -/
+/-- **Section 3.0.2** (`correlation`): the two constituent components are different: for Table 3,
+`b_QP` and `b_PQ` are `1/9` and `3/22`, and the two corrected indices of Wallace are `1/11` and
+`1/6`. -/
 theorem table3_regression :
     bQP table3U table3V = 1 / 9 ∧ bPQ table3U table3V = 3 / 22 ∧
-      corrected (withinBoth table3U table3V) (within table3U)
-        (nullMean table3U table3V withinBoth) = 1 / 11 ∧
-      corrected (withinBoth table3U table3V) (within table3V)
-        (nullMean table3U table3V withinBoth) = 1 / 6 := by
-  rw [equation2, bQP, bPQ, corrected, corrected, table3_numPairs, table3_within.1,
+      corrected (withinBoth table3U table3V / within table3U) 1
+        (nullMean table3U table3V fun u' v' => withinBoth u' v' / within u') = 1 / 11 ∧
+      corrected (withinBoth table3U table3V / within table3V) 1
+        (nullMean table3U table3V fun u' v' => withinBoth u' v' / within v') = 1 / 6 := by
+  rw [corrected_wallace, corrected_wallace', equation2, bQP, bPQ, corrected, corrected,
+    table3_numPairs, table3_within.1,
     table3_within.2.1, table3_within.2.2]
   norm_num
 

@@ -28,8 +28,8 @@ theorem expect_con_sub_dis (P Q : S → S → ℝ) :
   simp only [con_sub_dis]
   exact HubertGolledgeCostanzoGale1985.expect_tripleProduct P Q
 
-/-- **Section 4.2**: for an index with the expectation 0, the form (4) is the index divided by the bound
-that stands for the maximum. -/
+/-- **Section 4.2** (`sec4.2-corrected`), for an index with the expectation 0, the form (4) is the
+index divided by the bound that stands for the maximum. -/
 theorem corrected_con_sub_dis (P Q : S → S → ℝ) (ψ₀ : Equiv.Perm S) (bound : ℝ) :
     corrected ((con P Q ψ₀ : ℝ) - dis P Q ψ₀) bound
       (𝔼 ψ : Equiv.Perm S, ((con P Q ψ : ℝ) - dis P Q ψ)) =
@@ -48,7 +48,8 @@ theorem sum_abs_order (P : S → S → ℝ) :
     ∑ t ∈ triples S, |order P t| = #{t ∈ triples S | order P t ≠ 0} := by
   simp only [abs_order, sum_boole]
 
-/-- `∑ |q̃_{ψ(r)ψ(s)ψ(t)}| = ∑ |q̃_{rst}|`: a permutation of the rows of `Q` permutes the triples. -/
+/-- `∑ |q̃_{ψ(r)ψ(s)ψ(t)}| = ∑ |q̃_{rst}|`: a permutation of the rows of `Q` permutes the triples.
+-/
 theorem sum_abs_order_mapTriple (Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     ∑ t ∈ triples S, |order Q (mapTriple ψ t)| = ∑ t ∈ triples S, |order Q t| := by
   refine sum_equiv (ψ.prodCongr (ψ.prodCongr ψ)) (fun t => ?_) fun t _ => rfl
@@ -62,10 +63,11 @@ theorem bound_ii (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
   rcases order_eq P t with h | h | h <;> rcases order_eq Q (mapTriple ψ t) with h' | h' | h' <;>
     rw [h, h'] <;> norm_num
 
-/-- The bound (ii) from the cells: `Con + Dis = 2 (∑ n_{ij} (n_{ij} - 1) (n - n_{i.} - n_{.j} + n_{ij}) +
-∑ n_{ij} (n_{i.} - n_{ij}) (n_{.j} - n_{ij}))`. -/
+/-- **Section 4.2** (`sec4.2-ii`): the bound (ii) from the cells: `Con + Dis = 2 (∑ n_{ij} (n_{ij} -
+1) (n - n_{i.} - n_{.j} + n_{ij}) + ∑ n_{ij} (n_{i.} - n_{ij}) (n_{.j} - n_{ij}))`. -/
 theorem con_add_dis (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    (con (proximity u same) (proximity w same) ψ : ℝ) + dis (proximity u same) (proximity w same) ψ =
+    (con (proximity u same) (proximity w same) ψ : ℝ) +
+        dis (proximity u same) (proximity w same) ψ =
       2 * (∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) *
           (Fintype.card S - classSize u i - classSize w j + cell u (w ∘ ψ) i j) +
         ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (classSize u i - cell u (w ∘ ψ) i j) *
@@ -73,7 +75,7 @@ theorem con_add_dis (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
   rw [con_eq, dis_eq, mul_add]
 
 omit [Fintype κ] [DecidableEq κ] in
-/-- **Section 4.2** (`sec4.2-iii, -iv`), the bounds (iii) and (iv):
+/-- **Section 4.2** (`sec4.2-iii`), the bounds (iii) and (iv):
 `∑ |p̃_{rst}| = 2 ∑ n_{i.} (n_{i.} - 1) (n - n_{i.})`, for the 0-1 matrix of a partition. -/
 theorem bound_iii (u : S → ι) :
     ∑ t ∈ triples S, |order (proximity u same) t| =
@@ -106,15 +108,16 @@ object triple picked at random. -/
 theorem probability_i (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     (uniformOn (triples S : Set (S × S × S))).real {t | order P t * order Q (mapTriple ψ t) = 1} =
         con P Q ψ / ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) ∧
-      (uniformOn (triples S : Set (S × S × S))).real {t | order P t * order Q (mapTriple ψ t) = -1} =
+      (uniformOn (triples S : Set (S × S × S))).real
+        {t | order P t * order Q (mapTriple ψ t) = -1} =
         dis P Q ψ / ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) := by
   classical
   rw [uniformOn_real_setOf, uniformOn_real_setOf, card_triples]
   exact ⟨rfl, rfl⟩
 
-/-- For the bound (ii): `Con / (Con + Dis)` and `Dis / (Con + Dis)` are the probabilities of a
-concordant and of a discordant triple, conditional on the triple being either concordant or
-discordant. -/
+/-- **Section 4.2** (`sec4.2-prob`): for the bound (ii): `Con / (Con + Dis)` and `Dis / (Con + Dis)`
+are the probabilities of a concordant and of a discordant triple, conditional on the triple being
+either concordant or discordant. -/
 theorem probability_ii (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     ((uniformOn (triples S : Set (S × S × S)))[|{t | order P t * order Q (mapTriple ψ t) = 1 ∨
         order P t * order Q (mapTriple ψ t) = -1}]).real
@@ -133,8 +136,9 @@ theorem probability_ii (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
   rw [cond_uniformOn_real_setOf, cond_uniformOn_real_setOf, h]
   refine ⟨?_, ?_⟩ <;> congr 2 <;> refine congrArg card (filter_congr fun t _ => ?_) <;> tauto
 
-/-- For the bound (iii): `Con / ∑ |p̃_{rst}|` and `Dis / ∑ |p̃_{rst}|` are the probabilities of a
-concordant and of a discordant triple, conditional on an untied triple in `U`. -/
+/-- **Section 4.2** (`sec4.2-prob`): for the bound (iii): `Con / ∑ |p̃_{rst}|` and
+`Dis / ∑ |p̃_{rst}|` are the probabilities of a concordant and of a discordant triple, conditional
+on an untied triple in `U`. -/
 theorem probability_iii (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     ((uniformOn (triples S : Set (S × S × S)))[|{t | order P t ≠ 0}]).real
           {t | order P t * order Q (mapTriple ψ t) = 1} =
@@ -150,8 +154,9 @@ theorem probability_iii (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
   simp only [h 1 one_ne_zero, h (-1) (by norm_num)]
   exact ⟨rfl, rfl⟩
 
-/-- For the bound (iv): `Con / ∑ |q̃_{rst}|` and `Dis / ∑ |q̃_{rst}|` are the probabilities of a
-concordant and of a discordant triple, conditional on an untied triple in `V`. -/
+/-- **Section 4.2** (`sec4.2-prob`): for the bound (iv): `Con / ∑ |q̃_{rst}|` and
+`Dis / ∑ |q̃_{rst}|` are the probabilities of a concordant and of a discordant triple, conditional
+on an untied triple in `V`. -/
 theorem probability_iv (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     ((uniformOn (triples S : Set (S × S × S)))[|{t | order Q (mapTriple ψ t) ≠ 0}]).real
           {t | order P t * order Q (mapTriple ψ t) = 1} =
@@ -173,11 +178,12 @@ end Probability
 /-! ### The value 1 -/
 
 omit [Fintype ι] [Fintype κ] in
-/-- **Section 4.2** (`sec4.2-one`): with the bound (i), the normalized index never attains the value 1,
-whatever the classes of `U` and `V`: of the triples on three given objects, some are neither concordant
-nor discordant. -/
+/-- **Section 4.2** (`sec4.2-one`): with the bound (i), the normalized index never attains the value
+1, whatever the classes of `U` and `V`: of the triples on three given objects, some are neither
+concordant nor discordant. -/
 theorem index_i_lt_one (hn : 3 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    ((con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ) /
+    ((con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ) /
       ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) < 1 := by
   have hn' : (3 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
   have hpos : (0 : ℝ) < (Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2) :=
@@ -236,8 +242,8 @@ theorem covariation_order_self (Q : S → S → ℝ) (ψ : Equiv.Perm S) :
   simp only [order_mul_self]
 
 /-- **Section 4.2** (`sec4.2-regression`): the index based on (iii) is the regression coefficient in
-predicting `q̃_{ψ(r)ψ(s)ψ(t)}` from `p̃_{rst}` over the triples of distinct objects. Some triple is untied
-in `P`. -/
+predicting `q̃_{ψ(r)ψ(s)ψ(t)}` from `p̃_{rst}` over the triples of distinct objects. Some triple is
+untied in `P`. -/
 theorem regression_iii (P Q : S → S → ℝ) (ψ : Equiv.Perm S)
     (hP : ∑ t ∈ triples S, |order P t| ≠ 0) (b : ℝ) :
     (∃ a, IsLeastSquaresLine (triples S) (order P) (fun t => order Q (mapTriple ψ t)) a b) ↔
@@ -252,8 +258,8 @@ theorem regression_iii (P Q : S → S → ℝ) (ψ : Equiv.Perm S)
   simp only [IsLeastSquaresLine, LeastSquares.isLeast_iff _ _ _ (h1 ▸ mul_ne_zero hT hP), h2]
   exact ⟨fun ⟨_, h, _⟩ => h, fun h => ⟨_, h, rfl⟩⟩
 
-/-- The index based on (iv) is the regression coefficient in predicting `p̃_{rst}` from
-`q̃_{ψ(r)ψ(s)ψ(t)}`. Some triple is untied in `Q`. -/
+/-- **Section 4.2** (`sec4.2-regression`): the index based on (iv) is the regression coefficient in
+predicting `p̃_{rst}` from `q̃_{ψ(r)ψ(s)ψ(t)}`. Some triple is untied in `Q`. -/
 theorem regression_iv (P Q : S → S → ℝ) (ψ : Equiv.Perm S)
     (hQ : ∑ t ∈ triples S, |order Q t| ≠ 0) (b : ℝ) :
     (∃ a, IsLeastSquaresLine (triples S) (fun t => order Q (mapTriple ψ t)) (order P) a b) ↔
@@ -268,8 +274,8 @@ theorem regression_iv (P Q : S → S → ℝ) (ψ : Equiv.Perm S)
   simp only [IsLeastSquaresLine, LeastSquares.isLeast_iff _ _ _ (h1 ▸ mul_ne_zero hT hQ), h2]
   exact ⟨fun ⟨_, h, _⟩ => h, fun h => ⟨_, h, rfl⟩⟩
 
-/-- **Section 4.2** (`sec4.2-geometric`): the geometric mean of the two indices based on (iii) and (iv)
-is the absolute value of the index with the bound `√(∑ |p̃_{rst}| ∑ |q̃_{rst}|)`. -/
+/-- **Section 4.2** (`sec4.2-geometric`): the geometric mean of the two indices based on (iii) and
+(iv) is the absolute value of the index with the bound `√(∑ |p̃_{rst}| ∑ |q̃_{rst}|)`. -/
 theorem geometric_mean_iii_iv (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     √(((con P Q ψ : ℝ) - dis P Q ψ) / (∑ t ∈ triples S, |order P t|) *
         (((con P Q ψ : ℝ) - dis P Q ψ) / ∑ t ∈ triples S, |order Q t|)) =
@@ -279,9 +285,9 @@ theorem geometric_mean_iii_iv (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     (sum_nonneg fun _ _ => abs_nonneg _)), Real.sqrt_mul_self_eq_abs, abs_div,
     abs_of_nonneg (Real.sqrt_nonneg _)]
 
-/-- The index with the bound `√(∑ |p̃_{rst}| ∑ |q̃_{rst}|)` is the correlation coefficient of the scores
-`p̃_{rst}` and `q̃_{ψ(r)ψ(s)ψ(t)}`, `∑ p̃ q̃ / √(∑ p̃² ∑ q̃²)` (Daniels' generalized correlation
-coefficient). -/
+/-- **Section 4.2** (`sec4.2-geometric`): the index with the bound `√(∑ |p̃_{rst}| ∑ |q̃_{rst}|)` is
+the correlation coefficient of the scores `p̃_{rst}` and `q̃_{ψ(r)ψ(s)ψ(t)}`,
+`∑ p̃ q̃ / √(∑ p̃² ∑ q̃²)` (Daniels' generalized correlation coefficient). -/
 theorem correlation_eq (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     LeastSquares.correlation (triples S) (order P) (fun t => order Q (mapTriple ψ t)) =
         ((con P Q ψ : ℝ) - dis P Q ψ) /
@@ -336,8 +342,8 @@ theorem abs_div_le_one_of_le {x b c : ℝ} (h : |x| ≤ c) (h' : c ≤ b) : |x /
   rw [abs_div, abs_of_nonneg hb]
   exact div_le_one_of_le₀ (h.trans h') hb
 
-/-- **Section 4.2** (`sec4.2-bounded`): each of the bounds (i) to (iv), and the bound of the geometric
-mean, leads to an index between -1 and 1. -/
+/-- **Section 4.2** (`sec4.2-bounded`): each of the bounds (i) to (iv), and the bound of the
+geometric mean, leads to an index between -1 and 1. -/
 theorem abs_index_le_one (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     |((con P Q ψ : ℝ) - dis P Q ψ) /
         ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2))| ≤ 1 ∧
@@ -354,9 +360,9 @@ theorem abs_index_le_one (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
   rw [sq]
   exact mul_le_mul h1 h2 h0 (h0.trans h1)
 
-/-- **Section 4.2** (`sec4.2-corrected`): the bounds (i), (iii) and (iv), and that of the geometric mean,
-do not depend on the permutation, and lead to indices that are corrected for chance: their expectations
-are 0. -/
+/-- **Section 4.2** (`sec4.2-corrected`): the bounds (i), (iii) and (iv), and that of the geometric
+mean, do not depend on the permutation, and lead to indices that are corrected for chance: their
+expectations are 0. -/
 theorem expect_index (P Q : S → S → ℝ) :
     𝔼 ψ : Equiv.Perm S, ((con P Q ψ : ℝ) - dis P Q ψ) /
         ((Fintype.card S : ℝ) * (Fintype.card S - 1) * (Fintype.card S - 2)) = 0 ∧
@@ -366,9 +372,9 @@ theorem expect_index (P Q : S → S → ℝ) :
         √((∑ t ∈ triples S, |order P t|) * ∑ t ∈ triples S, |order Q t|) = 0 := by
   simp only [← expect_div, expect_con_sub_dis, zero_div, and_self]
 
-/-- The bound (ii) depends on the permutation, and does not lead to an index that is corrected for
-chance: for three objects and the class sizes `(2, 1)` in both partitions, the expectation of
-`(Con - Dis) / (Con + Dis)` is `-1/3`. -/
+/-- **Section 4.2** (`sec4.2-corrected`): the bound (ii) depends on the permutation, and does not
+lead to an index that is corrected for chance: for three objects and the class sizes `(2, 1)` in
+both partitions, the expectation of `(Con - Dis) / (Con + Dis)` is `-1/3`. -/
 theorem expect_index_ii :
     𝔼 ψ : Equiv.Perm (Fin 3),
       ((con (proximity (![0, 0, 1] : Fin 3 → Fin 2) same)

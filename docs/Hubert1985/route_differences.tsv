@@ -1,0 +1,7 @@
+# label	±other	reason
+*	+table1	the margins of the contingency table, which the paper uses throughout as notation, without a citation
+eq5	+sec2-types	the maximum 1 of the Rand index, which the paper takes for granted ("assuming a maximum Rand index of 1"), is A + D = C(n, 2)
+underadjustment	+sec2-types	as for eq5: the comparison of the two adjusted indices uses that the Rand index is at most 1
+eq4-reversed	+table3	the example that shows that the pairs of type (iii) alone, or of type (iv) alone, do not give (5)
+correlation	+table3	the example that shows that the two pairs of indices differ, which the paper states without an argument
+correlation	+eq8-9	the sign of the correlation, which the paper does not mention, is computed from the sum (9) of the products of the entries

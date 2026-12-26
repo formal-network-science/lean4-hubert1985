@@ -7,11 +7,11 @@ public import Hubert1985.Defs
 
 L. J. Hubert, R. G. Golledge, C. M. Costanzo and N. Gale, Order-dependent measures of correspondence
 for comparing proximity matrices and related structures, in Measuring the Unmeasurable, eds.
-P. Nijkamp, H. Leitner and N. Wrigley, Martinus Nijhoff, The Hague (1985), 399-421.
+P. Nijkamp and H. Leitner, Martinus Nijhoff, The Hague (1985).
 
-Hubert and Arabie cite it (p. 215) for the expectation 0 of `Λ(ψ)`, for a random permutation `ψ`. The
-statement is the one that they use, for arbitrary proximity matrices. The proof exchanges the last two
-objects of a triple, which changes the sign of its order information. -/
+Hubert and Arabie cite it (p. 215) for the expectation 0 of `Λ(ψ)`, for a random permutation `ψ`.
+The statement is the one that they use, for arbitrary proximity matrices. The proof exchanges the
+last two objects of a triple, which changes the sign of its order information. -/
 
 @[expose] public section
 
@@ -22,7 +22,8 @@ namespace Hubert1985.HubertGolledgeCostanzoGale1985
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- The expectation of `Λ(ψ)` over the random permutations `ψ` is 0, for all matrices `P` and `Q`. -/
+/-- **Hubert, Golledge, Costanzo, Gale (1985)** (`hgcg1985:mean`): the expectation of `Λ(ψ)` over
+the random permutations `ψ` is 0, for all matrices `P` and `Q`. -/
 theorem expect_tripleProduct (P Q : S → S → ℝ) :
     𝔼 ψ : Equiv.Perm S, tripleProduct P Q ψ = 0 := by
   simp only [tripleProduct, expect_sum_comm, ← mul_expect]

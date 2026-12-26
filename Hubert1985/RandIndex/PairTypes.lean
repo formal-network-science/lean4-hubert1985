@@ -55,24 +55,27 @@ theorem sum_classSize (u : S → ι) : ∑ i, classSize u i = Fintype.card S :=
   NetworkScience.sum_blockSize u
 
 omit [Fintype ι] in
-/-- **Table 1** (`table1`), rows: `∑_j n_{ij} = n_{i.}`, the number of objects in the class `u_i`. -/
+/-- **Table 1** (`table1`), rows: `∑_j n_{ij} = n_{i.}`, the number of objects in the class `u_i`.
+-/
 theorem table1_row (u : S → ι) (v : S → κ) (i : ι) : ∑ j, cell u v i j = classSize u i := by
   rw [classSize, card_eq_sum_card_fiberwise (f := v) (t := univ) fun _ _ => mem_univ _]
   exact sum_congr rfl fun j _ => by rw [cell, filter_filter]
 
 omit [Fintype κ] in
-/-- Table 1, columns: `∑_i n_{ij} = n_{.j}`, the number of objects in the class `v_j`. -/
+/-- **Table 1** (`table1`), columns: `∑_i n_{ij} = n_{.j}`, the number of objects in the class
+`v_j`. -/
 theorem table1_column (u : S → ι) (v : S → κ) (j : κ) : ∑ i, cell u v i j = classSize v j := by
   simp only [cell_comm u v]
   exact table1_row v u j
 
-/-- Table 1, the grand total: `n_{..} = n`. -/
+/-- **Table 1** (`table1`), the grand total: `n_{..} = n`. -/
 theorem table1_total (u : S → ι) (v : S → κ) : ∑ i, ∑ j, cell u v i j = Fintype.card S := by
   simp only [table1_row, sum_classSize]
 
 omit [Fintype S] [DecidableEq ι] [Fintype ι] in
-/-- A family of sets `u_1, …, u_R` with union `S` and without common objects is given by one class
-function: the paper's partitions are the maps from the objects to the classes. -/
+/-- **Table 1** (`table1`): a family of sets `u_1, …, u_R` with union `S` and without common objects
+is given by one class function: the paper's partitions are the maps from the objects to the classes.
+-/
 theorem existsUnique_classes {ι : Type*} (U : ι → Finset S) (hU : ∀ x, ∃ i, x ∈ U i)
     (hdisj : ∀ i i', i ≠ i' → Disjoint (U i) (U i')) :
     ∃! u : S → ι, ∀ i x, x ∈ U i ↔ u x = i := by
@@ -139,14 +142,15 @@ omit [Fintype ι] [Fintype κ] in
 theorem typeI_add_typeIII (u : S → ι) (v : S → κ) :
     typeI u v + typeIII u v = #{p ∈ pairs S | Together v p} := by
   have h : ∀ q : Finset S → Prop, ∀ _ : DecidablePred q,
-      ({p ∈ pairs S | q p ∧ Together v p} : Finset _) = {p ∈ {p ∈ pairs S | Together v p} | q p} := by
+      ({p ∈ pairs S | q p ∧ Together v p} : Finset _) =
+        {p ∈ {p ∈ pairs S | Together v p} | q p} := by
     intro q _
     rw [filter_filter]
     simp only [and_comm]
   rw [typeI, typeIII, h, h, card_filter_add_card_filter_not]
 
 omit [Fintype ι] [Fintype κ] in
-/-- The four types are exclusive and exhaustive. -/
+/-- **Section 2** (`sec2-types`): the four types are exclusive and exhaustive. -/
 theorem sum_types (u : S → ι) (v : S → κ) :
     typeI u v + typeII u v + typeIII u v + typeIV u v = (Fintype.card S).choose 2 := by
   have h1 : typeIII u v + typeII u v = #{p ∈ pairs S | ¬ Together u p} := by
@@ -164,6 +168,12 @@ theorem agreements_add_disagreements (u : S → ι) (v : S → κ) :
   have := sum_types u v
   rw [agreements, disagreements]
   omega
+
+omit [Fintype ι] [Fintype κ] in
+/-- There are at most `C(n, 2)` agreements. -/
+theorem agreements_le_numPairs (u : S → ι) (v : S → κ) : (agreements u v : ℝ) ≤ numPairs S := by
+  rw [numPairs, ← agreements_add_disagreements u v]
+  exact_mod_cast Nat.le_add_right _ _
 
 theorem typeIV_eq (u : S → ι) (v : S → κ) : (typeIV u v : ℝ) = within u - withinBoth u v := by
   rw [← card_filter_together_cast, ← typeI_add_typeIV u v, ← typeI_eq]
@@ -218,19 +228,19 @@ theorem table2_typeI (u : S → ι) (v : S → κ) :
   rw [mul_sum]
   exact sum_congr rfl fun j _ => by rw [Nat.cast_choose_two]; ring
 
-/-- Table 2, type (ii): `(1/2) (n² + ∑ n_{ij}² - (∑ n_{i.}² + ∑ n_{.j}²))` pairs. -/
+/-- **Table 2** (`table2`), type (ii): `(1/2) (n² + ∑ n_{ij}² - (∑ n_{i.}² + ∑ n_{.j}²))` pairs. -/
 theorem table2_typeII (u : S → ι) (v : S → κ) :
     (typeII u v : ℝ) = 1 / 2 * ((Fintype.card S : ℝ) ^ 2 + ∑ i, ∑ j, (cell u v i j : ℝ) ^ 2 -
       (∑ i, (classSize u i : ℝ) ^ 2 + ∑ j, (classSize v j : ℝ) ^ 2)) := by
   rw [typeII_eq, withinBoth_eq, within_eq, within_eq, numPairs_eq]; ring
 
-/-- Table 2, type (iii): `(1/2) (∑ n_{.j}² - ∑ n_{ij}²)` pairs. -/
+/-- **Table 2** (`table2`), type (iii): `(1/2) (∑ n_{.j}² - ∑ n_{ij}²)` pairs. -/
 theorem table2_typeIII (u : S → ι) (v : S → κ) :
     (typeIII u v : ℝ) =
       1 / 2 * (∑ j, (classSize v j : ℝ) ^ 2 - ∑ i, ∑ j, (cell u v i j : ℝ) ^ 2) := by
   rw [typeIII_eq, withinBoth_eq, within_eq]; ring
 
-/-- Table 2, type (iv): `(1/2) (∑ n_{i.}² - ∑ n_{ij}²)` pairs. -/
+/-- **Table 2** (`table2`), type (iv): `(1/2) (∑ n_{i.}² - ∑ n_{ij}²)` pairs. -/
 theorem table2_typeIV (u : S → ι) (v : S → κ) :
     (typeIV u v : ℝ) =
       1 / 2 * (∑ i, (classSize u i : ℝ) ^ 2 - ∑ i, ∑ j, (cell u v i j : ℝ) ^ 2) := by
@@ -250,13 +260,14 @@ theorem equation1 (u : S → ι) (v : S → κ) :
     exact sum_congr rfl fun j _ => by ring
   rw [h]; ring
 
-/-- Eq. (1), second form:
+/-- **Eq. (1)** (`eq1`), second form:
 `A = C(n, 2) + 2 ∑ C(n_{ij}, 2) - (∑ C(n_{i.}, 2) + ∑ C(n_{.j}, 2))`. -/
 theorem equation1_choose (u : S → ι) (v : S → κ) :
     (agreements u v : ℝ) = numPairs S + 2 * withinBoth u v - (within u + within v) := by
   rw [equation1, withinBoth_eq, within_eq, within_eq]; ring
 
-/-- Table 2, the row `D`: `(1/2) (∑ n_{i.}² + ∑ n_{.j}²) - ∑ n_{ij}²` disagreements. -/
+/-- **Table 2** (`table2`), the row `D`: `(1/2) (∑ n_{i.}² + ∑ n_{.j}²) - ∑ n_{ij}²` disagreements.
+-/
 theorem table2_disagreements (u : S → ι) (v : S → κ) :
     (disagreements u v : ℝ) = 1 / 2 * (∑ i, (classSize u i : ℝ) ^ 2 +
       ∑ j, (classSize v j : ℝ) ^ 2) - ∑ i, ∑ j, (cell u v i j : ℝ) ^ 2 := by
@@ -304,8 +315,8 @@ theorem table2_linear (a : ι → ℕ) (b : κ → ℕ) (k : Fin 6) :
     change (disagreements u v : ℝ) = _
     rw [table2_disagreements]; ring
 
-/-- When the marginal sums are fixed, the counts of Table 2 are linear transformations of each
-other. -/
+/-- **Section 2** (`sec2-linear`): when the marginal sums are fixed, the counts of Table 2 are
+linear transformations of each other. -/
 theorem table2_linear_each_other (a : ι → ℕ) (b : κ → ℕ) (k l : Fin 6) :
     ∃ c d : ℝ, c ≠ 0 ∧ ∀ (u : S → ι) (v : S → κ), classSize u = a → classSize v = b →
       table2 k u v = c * table2 l u v + d := by

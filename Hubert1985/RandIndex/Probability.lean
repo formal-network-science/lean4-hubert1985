@@ -38,21 +38,22 @@ theorem card_not_agree (u : S → ι) (v : S → κ) :
   rw [card_agree] at h1
   omega
 
-/-- **Section 2** (`sec2-prob`): Rand's index `A / C(n, 2)` is the probability that `U` and `V` agree on
-a pair of objects picked at random. -/
+/-- **Section 2** (`sec2-prob`): Rand's index `A / C(n, 2)` is the probability that `U` and `V`
+agree on a pair of objects picked at random. -/
 theorem rand_eq_probability (u : S → ι) (v : S → κ) :
     (uniformOn (pairs S : Set (Finset S))).real {p | Together u p ↔ Together v p} =
       agreements u v / numPairs S := by
   rw [uniformOn_real_setOf, card_agree, card_pairs]
 
-/-- `D / C(n, 2)` is the complementary probability, that of a disagreement. -/
+/-- **Section 2** (`sec2-prob`): `D / C(n, 2)` is the complementary probability, that of a
+disagreement. -/
 theorem disagreement_eq_probability (u : S → ι) (v : S → κ) :
     (uniformOn (pairs S : Set (Finset S))).real {p | ¬ (Together u p ↔ Together v p)} =
       disagreements u v / numPairs S := by
   rw [uniformOn_real_setOf, card_not_agree, card_pairs]
 
-/-- `(A - D) / C(n, 2)` is the difference between the probability of an agreement and that of a
-disagreement. -/
+/-- **Section 2** (`sec2-prob`): `(A - D) / C(n, 2)` is the difference between the probability of an
+agreement and that of a disagreement. -/
 theorem difference_eq_probability (u : S → ι) (v : S → κ) :
     (uniformOn (pairs S : Set (Finset S))).real {p | Together u p ↔ Together v p} -
         (uniformOn (pairs S : Set (Finset S))).real {p | ¬ (Together u p ↔ Together v p)} =
@@ -68,7 +69,8 @@ theorem wallace_eq_probability (u : S → ι) (v : S → κ) :
       withinBoth u v / within u := by
   rw [cond_uniformOn_real_setOf, card_filter_together_cast, ← typeI_eq, typeI]
 
-/-- Wallace's second index, with `V` as the conditionalizing standard. -/
+/-- **Section 2** (`sec2-wallace`): Wallace's second index, with `V` as the conditionalizing
+standard. -/
 theorem wallace_eq_probability' (u : S → ι) (v : S → κ) :
     ((uniformOn (pairs S : Set (Finset S)))[|{p | Together v p}]).real {p | Together u p} =
       withinBoth u v / within v := by

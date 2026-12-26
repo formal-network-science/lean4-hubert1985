@@ -40,7 +40,8 @@ theorem covariation_comm : covariation s x y = covariation s y x := by
 
 /-- The covariation is `|s|` times the sum of the products of the deviations from the means. -/
 theorem covariation_eq (hs : s.Nonempty) :
-    covariation s x y = #s * ∑ k ∈ s, (x k - (∑ l ∈ s, x l) / #s) * (y k - (∑ l ∈ s, y l) / #s) := by
+    covariation s x y =
+      #s * ∑ k ∈ s, (x k - (∑ l ∈ s, x l) / #s) * (y k - (∑ l ∈ s, y l) / #s) := by
   have hc : (#s : ℝ) ≠ 0 := by exact_mod_cast hs.card_pos.ne'
   have h : ∀ k, (x k - (∑ l ∈ s, x l) / #s) * (y k - (∑ l ∈ s, y l) / #s) =
       x k * y k - x k * ((∑ l ∈ s, y l) / #s) - (∑ l ∈ s, x l) / #s * y k +
@@ -62,8 +63,8 @@ theorem covariation_self_eq_zero {c : ℝ} (h : ∀ k ∈ s, x k = c) : covariat
   simp only [sum_const, nsmul_eq_mul]
   ring
 
-/-- A line has the least sum of squared errors exactly when it goes through the point of the means and
-its slope is the covariance over the variance of `x`. -/
+/-- A line has the least sum of squared errors exactly when it goes through the point of the means
+and its slope is the covariance over the variance of `x`. -/
 theorem isLeast_iff (hx : covariation s x x ≠ 0) (a b : ℝ) :
     (∀ a' b', ∑ k ∈ s, (y k - (a + b * x k)) ^ 2 ≤ ∑ k ∈ s, (y k - (a' + b' * x k)) ^ 2) ↔
       b = slope s x y ∧ a = (∑ k ∈ s, y k) / #s - b * ((∑ k ∈ s, x k) / #s) := by

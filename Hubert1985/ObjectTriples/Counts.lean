@@ -93,8 +93,8 @@ theorem order_eq (P : S → S → ℝ) (t : S × S × S) :
   · exact Or.inr (Or.inl (by rw [order, h, Real.sign_zero]))
   · exact Or.inl (Real.sign_of_pos h)
 
-/-- **Eq. (18)** (`eq18`): `Con - Dis = ∑ sign(p_{rs} - p_{rt}) sign(q_{ψ(r)ψ(s)} - q_{ψ(r)ψ(t)})`, over
-the triples of distinct objects. -/
+/-- **Eq. (18)** (`eq18`): `Con - Dis = ∑ sign(p_{rs} - p_{rt}) sign(q_{ψ(r)ψ(s)} - q_{ψ(r)ψ(t)})`,
+over the triples of distinct objects. -/
 theorem equation18 (P Q : S → S → ℝ) (ψ : Equiv.Perm S) :
     (con P Q ψ : ℝ) - dis P Q ψ = ∑ t ∈ triples S, Real.sign (P t.1 t.2.1 - P t.1 t.2.2) *
       Real.sign (Q (ψ t.1) (ψ t.2.1) - Q (ψ t.1) (ψ t.2.2)) := by
@@ -146,8 +146,8 @@ theorem concordant_iff (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) {t : S 
   simp only [same]
   split_ifs <;> simp_all <;> norm_num
 
-/-- A triple is discordant when `(r, s)` is a pair of type (iv) and `(r, t)` one of type (iii), or
-conversely. -/
+/-- **Section 4** (`sec4-types`): a triple is discordant when `(r, s)` is a pair of type (iv) and
+`(r, t)` one of type (iii), or conversely. -/
 theorem discordant_iff (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) {t : S × S × S}
     (ht : t ∈ triples S) :
     order (proximity u same) t * order (proximity w same) (mapTriple ψ t) = -1 ↔
@@ -161,8 +161,8 @@ theorem discordant_iff (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) {t : S 
   split_ifs <;> simp_all <;> norm_num
 
 omit [Fintype S] [DecidableEq S] in
-/-- A triple is neither concordant nor discordant when `p_{rs}` and `p_{rt}` are tied, or
-`q_{ψ(r)ψ(s)}` and `q_{ψ(r)ψ(t)}` are, or both. -/
+/-- **Section 4** (`sec4-types`): a triple is neither concordant nor discordant when `p_{rs}` and
+`p_{rt}` are tied, or `q_{ψ(r)ψ(s)}` and `q_{ψ(r)ψ(t)}` are, or both. -/
 theorem tied_iff (P Q : S → S → ℝ) (ψ : Equiv.Perm S) (t : S × S × S) :
     (order P t * order Q (mapTriple ψ t) ≠ 1 ∧ order P t * order Q (mapTriple ψ t) ≠ -1) ↔
       P t.1 t.2.1 = P t.1 t.2.2 ∨ Q (ψ t.1) (ψ t.2.1) = Q (ψ t.1) (ψ t.2.2) := by
@@ -223,10 +223,11 @@ theorem order_mul_order (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) {t : S
   rw [order_proximity_mapTriple w ψ ht,
     order_proximity u (mem_triples.mp ht).1 (mem_triples.mp ht).2.1]
 
-/-- **Eq. (19)** (`eq19`): from the cell frequencies of the contingency table,
-`Con - Dis = 2 ((n - 1) ∑ n_{ij} (n_{ij} - 1) - ∑ (n_{i.} - 1) (n_{.j} - 1) n_{ij})`. -/
+/-- **Eq. (19)** (`eq19`): from the cell frequencies of the contingency table, `Con - Dis = 2 ((n -
+1) ∑ n_{ij} (n_{ij} - 1) - ∑ (n_{i.} - 1) (n_{.j} - 1) n_{ij})`. -/
 theorem equation19 (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    (con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ =
+    (con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ =
       2 * (((Fintype.card S : ℝ) - 1) *
           ∑ i, ∑ j, (cell u (w ∘ ψ) i j : ℝ) * (cell u (w ∘ ψ) i j - 1) -
         ∑ i, ∑ j, ((classSize u i : ℝ) - 1) * (classSize w j - 1) * cell u (w ∘ ψ) i j) := by
@@ -246,7 +247,7 @@ omit [Fintype ι] [Fintype κ] in
 theorem same_zero_or_one (i i' : ι) : same i i' = 0 ∨ same i i' = 1 := by
   rw [same]; split_ifs <;> simp
 
-/-- The number of concordant triples from the cells:
+/-- **Eq. (19)** (`eq19`): the number of concordant triples from the cells:
 `Con = 2 ∑ n_{ij} (n_{ij} - 1) (n - n_{i.} - n_{.j} + n_{ij})`. -/
 theorem con_eq (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (con (proximity u same) (proximity w same) ψ : ℝ) =
@@ -262,7 +263,8 @@ theorem con_eq (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
       a t.1 t.2.1 * b t.1 t.2.1 * ((1 - a t.1 t.2.2) * (1 - b t.1 t.2.2)) +
         a t.1 t.2.2 * b t.1 t.2.2 * ((1 - a t.1 t.2.1) * (1 - b t.1 t.2.1)) := fun t ht => by
     rw [order_mul_order u w ψ ht]
-    change (if (a t.1 t.2.1 - a t.1 t.2.2) * (b t.1 t.2.1 - b t.1 t.2.2) = 1 then (1 : ℝ) else 0) = _
+    change (if (a t.1 t.2.1 - a t.1 t.2.2) * (b t.1 t.2.1 - b t.1 t.2.2) = 1
+      then (1 : ℝ) else 0) = _
     obtain ⟨h1, h2⟩ := h01 t.1 t.2.1
     obtain ⟨h3, h4⟩ := h01 t.1 t.2.2
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;>
@@ -288,7 +290,7 @@ theorem con_eq (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (Fintype.card S - classSize u i - classSize w j + cell u (w ∘ ψ) i j)]
   simp only [mul_assoc]
 
-/-- The number of discordant triples from the cells:
+/-- **Eq. (19)** (`eq19`): the number of discordant triples from the cells:
 `Dis = 2 ∑ n_{ij} (n_{i.} - n_{ij}) (n_{.j} - n_{ij})`. -/
 theorem dis_eq (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (dis (proximity u same) (proximity w same) ψ : ℝ) =
@@ -304,7 +306,8 @@ theorem dis_eq (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
       a t.1 t.2.1 * (1 - b t.1 t.2.1) * ((1 - a t.1 t.2.2) * b t.1 t.2.2) +
         a t.1 t.2.2 * (1 - b t.1 t.2.2) * ((1 - a t.1 t.2.1) * b t.1 t.2.1) := fun t ht => by
     rw [order_mul_order u w ψ ht]
-    change (if (a t.1 t.2.1 - a t.1 t.2.2) * (b t.1 t.2.1 - b t.1 t.2.2) = -1 then (1 : ℝ) else 0) = _
+    change (if (a t.1 t.2.1 - a t.1 t.2.2) * (b t.1 t.2.1 - b t.1 t.2.2) = -1
+      then (1 : ℝ) else 0) = _
     obtain ⟨h1, h2⟩ := h01 t.1 t.2.1
     obtain ⟨h3, h4⟩ := h01 t.1 t.2.2
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;>
@@ -331,8 +334,8 @@ theorem dis_eq (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
     (classSize w j - cell u (w ∘ ψ) i j)]
   simp only [mul_assoc]
 
-/-- The distribution of `Con - Dis` under the null model is that of `Λ(ψ)` for a random permutation:
-every function `G` of the index has the same mean. -/
+/-- **Section 4.1** (`sec4.1-lambda`): the distribution of `Con - Dis` under the null model is that
+of `Λ(ψ)` for a random permutation: every function `G` of the index has the same mean. -/
 theorem con_sub_dis_law (u : S → ι) (w : S → κ) (G : ℝ → ℝ) :
     nullMean u w (fun u' v' => G (tripleProduct (proximity u' same) (proximity v' same) 1)) =
       𝔼 ψ : Equiv.Perm S, G (tripleProduct (proximity u same) (proximity w same) ψ) := by
@@ -347,11 +350,11 @@ theorem con_sub_dis_law (u : S → ι) (w : S → κ) (G : ℝ → ℝ) :
 
 /-! ### Comparison with the adjusted Rand index -/
 
-/-- **Eq. (20)** (`eq20`): (19) in terms of object pairs,
-`Con - Dis = 4 (n - 1) ∑ (C(n_{ij}, 2) - C(n_{i.}, 2) C(n_{.j}, 2) / C(n, 2) · n_{ij} / (n_{i.} n_{.j} /
-n))`. -/
+/-- **Eq. (20)** (`eq20`): (19) in terms of object pairs, `Con - Dis = 4 (n - 1) ∑ (C(n_{ij}, 2) -
+C(n_{i.}, 2) C(n_{.j}, 2) / C(n, 2) · n_{ij} / (n_{i.} n_{.j} / n))`. -/
 theorem equation20 (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    (con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ =
+    (con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ =
       4 * ((Fintype.card S : ℝ) - 1) * ∑ i, ∑ j, (((cell u (w ∘ ψ) i j).choose 2 : ℝ) -
         ((classSize u i).choose 2 : ℝ) * (classSize w j).choose 2 / (Fintype.card S).choose 2 *
           (cell u (w ∘ ψ) i j / ((classSize u i : ℝ) * classSize w j / Fintype.card S))) := by
@@ -412,10 +415,11 @@ theorem factor_iff (u : S → ι) (v : S → κ) (i : ι) (j : κ) (hi : classSi
   ⟨one_lt_div (expected_cell_pos hi hj), div_lt_one (expected_cell_pos hi hj)⟩
 
 omit [DecidableEq S] [Fintype ι] [Fintype κ] in
-/-- Compared to (21), the contribution of the number of object pairs `C(n_{ij}, 2)` of a cell, in
-relation to the expectation `C(n_{i.}, 2) C(n_{.j}, 2) / C(n, 2)`, is reduced in (20) when
-`n_{ij} > n_{i.} n_{.j} / n` and increased when `n_{ij} < n_{i.} n_{.j} / n`. The two classes have at
-least two objects: otherwise the expectation is 0, and the contributions are equal. -/
+/-- **Section 4** (`sec4-cells`): compared to (21), the contribution of the number of object pairs
+`C(n_{ij}, 2)` of a cell, in relation to the expectation `C(n_{i.}, 2) C(n_{.j}, 2) / C(n, 2)`, is
+reduced in (20) when `n_{ij} > n_{i.} n_{.j} / n` and increased when `n_{ij} < n_{i.} n_{.j} / n`.
+The two classes have at least two objects: otherwise the expectation is 0, and the contributions are
+equal. -/
 theorem contribution_iff (u : S → ι) (v : S → κ) (i : ι) (j : κ) (hi : 2 ≤ classSize u i)
     (hj : 2 ≤ classSize v j) :
     (((cell u v i j).choose 2 : ℝ) -
@@ -446,14 +450,16 @@ def tripleContribution (u : S → ι) (v : S → κ) (i : ι) (j : κ) : ℝ :=
   2 * (((Fintype.card S : ℝ) - 1) * ((cell u v i j : ℝ) * (cell u v i j - 1)) -
     ((classSize u i : ℝ) - 1) * (classSize v j - 1) * cell u v i j)
 
+/-- **Section 4** (`sec4-cells`): `Con - Dis` is the sum of the contributions of the cells. -/
 theorem con_sub_dis_eq_sum_contribution (u : S → ι) (w : S → κ) (ψ : Equiv.Perm S) :
-    (con (proximity u same) (proximity w same) ψ : ℝ) - dis (proximity u same) (proximity w same) ψ =
+    (con (proximity u same) (proximity w same) ψ : ℝ) -
+        dis (proximity u same) (proximity w same) ψ =
       ∑ i, ∑ j, tripleContribution u (w ∘ ψ) i j := by
   simp only [equation19, tripleContribution, ← mul_sum, sum_sub_distrib, classSize_comp]
 
 omit [DecidableEq S] [Fintype ι] [Fintype κ] in
-/-- Each cell that is not empty contributes positively, or negatively, to `Con - Dis` as `n_{ij} - 1` is
-greater, or less, than `(n_{i.} - 1) (n_{.j} - 1) / (n - 1)`. -/
+/-- **Section 4** (`sec4-cells`): each cell that is not empty contributes positively, or negatively,
+to `Con - Dis` as `n_{ij} - 1` is greater, or less, than `(n_{i.} - 1) (n_{.j} - 1) / (n - 1)`. -/
 theorem tripleContribution_sign (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) (i : ι) (j : κ)
     (h : cell u v i j ≠ 0) :
     (0 < tripleContribution u v i j ↔
@@ -474,8 +480,9 @@ theorem tripleContribution_sign (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : 
   exact absurd h5 (not_lt.mpr (mul_nonneg hp.le (sub_nonneg.mpr (not_lt.mp h6))))
 
 omit [DecidableEq S] [Fintype ι] [Fintype κ] in
-/-- What the terms `-1` amount to: the threshold on `n_{ij}` is the expectation `n_{i.} n_{.j} / n` plus
-`(n - n_{i.}) (n - n_{.j}) / (n (n - 1))`, which is between 0 and 1. -/
+/-- **Section 4** (`sec4-cells`): what the terms `-1` amount to: the threshold on `n_{ij}` is the
+expectation `n_{i.} n_{.j} / n` plus `(n - n_{i.}) (n - n_{.j}) / (n (n - 1))`, which is between 0
+and 1. -/
 theorem threshold_eq (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) (i : ι) (j : κ) :
     1 + ((classSize u i : ℝ) - 1) * (classSize v j - 1) / (Fintype.card S - 1) =
       (classSize u i : ℝ) * classSize v j / Fintype.card S +
@@ -488,9 +495,9 @@ theorem threshold_eq (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) (
   ring
 
 omit [DecidableEq S] [Fintype ι] [Fintype κ] in
-/-- Each cell that is not empty contributes to `Con - Dis` positively when `n_{ij}` is at least its
-expectation plus 1, and negatively when it is less than its expectation; at the expectation itself, its
-contribution is not positive. -/
+/-- **Section 4** (`sec4-cells`): each cell that is not empty contributes to `Con - Dis` positively
+when `n_{ij}` is at least its expectation plus 1, and negatively when it is less than its
+expectation; at the expectation itself, its contribution is not positive. -/
 theorem tripleContribution_of_expectation (hn : 2 ≤ Fintype.card S) (u : S → ι) (v : S → κ) (i : ι)
     (j : κ) (h : cell u v i j ≠ 0) :
     ((classSize u i : ℝ) * classSize v j / Fintype.card S + 1 ≤ cell u v i j →

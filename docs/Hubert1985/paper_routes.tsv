@@ -1,0 +1,83 @@
+# label	environment	proved	cited statements
+# The paper has no theorem environments and no proofs: it numbers its equations and its tables, and
+# states its other claims in running text. Every row is written by hand from the printed paper. The
+# labels eq<k> and table<k> are the paper's numbers; the others name a claim made in running text, by
+# its section (sec<k>-<name>), by an equation it is about (eq<k>-<name>), or by its subject. Each
+# label is in the docstrings of its Lean results.
+# proved is 1 when the paper derives the claim from others, or names its source; the row then lists
+# them. It is 0 when the paper states the claim without an argument. A row lists the results on whose
+# truth the claim rests, not the equations whose form alone it uses, such as (6), which is false, or
+# (21), which writes out the numerator of (5).
+# Environments: `cited` is a result that the paper takes from its references; `correction` is a claim
+# that is false as printed, or true only in part, with the Lean results that show it.
+fm1983:law	cited	0	
+fm1983:moments	cited	0	
+hgcg1985:mean	cited	0	
+table1	table	0	
+sec2-types	claim	0	
+table2	table	0	
+eq1	equation	1	table2
+sec2-linear	claim	1	eq1,table2
+sec2-prob	claim	0	
+sec2-wallace	claim	0	
+sec2-fm	claim	0	
+sec2-uncorrected	claim	0	
+sec2-bounds	correction	0	
+eq2	equation	1	fm1983:moments
+cell-mean	claim	1	fm1983:moments
+eq2-cell	claim	1	fm1983:moments
+eq3	equation	1	eq1,eq2
+eq4	equation	0	
+eq5	equation	1	eq1,eq3,eq4
+eq4-invariant	claim	1	sec2-linear
+eq4-reversed	correction	1	eq4-invariant,eq5
+sec2.1-bounds	claim	0	
+sec2.1-wallace	claim	1	eq2,eq4-invariant
+sec2.1-fm	claim	1	eq2,eq4-invariant,sec2.1-wallace
+eq6	correction	1	cell-mean
+eq7	equation	1	eq2
+eq7-eq6	claim	1	eq7
+underadjustment	claim	1	eq1,eq5,eq7-eq6
+table3	table	1	eq1,eq3,eq5
+psi0	claim	0	
+eq8-9	equation	1	eq10
+bQP	claim	0	
+bQP-corrected	claim	1	eq2,eq4
+correlation	claim	1	bQP,sec2.1-wallace
+eq10	equation	0	
+eq11	equation	1	eq10
+cell-ordered	claim	1	eq2-cell
+eq12	equation	1	eq11
+eq12-mean	claim	1	eq12,sec3.3-mean
+eq12-bound	claim	1	eq12-mean
+eq13	equation	1	eq10
+eq14	equation	1	eq13
+eq15	equation	1	eq14
+eq16	equation	1	eq13
+eq17	equation	1	eq16
+sec3.2-margins	claim	0	
+sec3.2-law	claim	1	fm1983:law,sec3.2-partitions
+sec3.2-partitions	claim	0	
+sec3.3-mean	claim	0	
+sec3.3-normalized	claim	0	
+sec3.3-eq14	claim	1	sec3.3-mean
+sec3.3-eq16	claim	1	sec3.3-mean
+sec3.3-linear	claim	1	eq4-invariant,eq15,eq17,sec3.3-eq14,sec3.3-eq16
+sec4-triples	claim	0	
+sec4-types	claim	0	
+sec4-matches	claim	0	
+eq18	equation	0	
+eq19	equation	1	eq18
+eq20	equation	1	eq19
+eq21	equation	0	
+sec4-cells	claim	1	eq19
+sec4.1-lambda	claim	1	eq18,eq19,sec3.2-partitions
+sec4.1-mean	claim	1	hgcg1985:mean,sec4.1-lambda
+sec4.2-ii	claim	0	
+sec4.2-iii	claim	0	
+sec4.2-prob	claim	1	sec4-triples
+sec4.2-one	claim	1	sec4-triples,sec4-types
+sec4.2-regression	claim	0	
+sec4.2-geometric	claim	0	
+sec4.2-bounded	claim	0	
+sec4.2-corrected	correction	1	sec4.1-mean

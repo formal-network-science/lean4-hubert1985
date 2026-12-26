@@ -22,8 +22,8 @@ variable {S ι κ : Type*} [Fintype S] [DecidableEq S] [Fintype ι] [DecidableEq
 /-! ### Section 3.2: significance testing -/
 
 omit [DecidableEq S] in
-/-- **Section 3.2** (`sec3.2-margins`): each permutation `ψ` induces a contingency table that has the
-same row and column totals as the original. -/
+/-- **Section 3.2** (`sec3.2-margins`): each permutation `ψ` induces a contingency table that has
+the same row and column totals as the original. -/
 theorem table_margins (u : S → ι) (w : S → κ) (ψ₀ ψ : Equiv.Perm S) :
     (∀ i, ∑ j, cell u (w ∘ ψ) i j = ∑ j, cell u (w ∘ ψ₀) i j) ∧
       ∀ j, ∑ i, cell u (w ∘ ψ) i j = ∑ i, cell u (w ∘ ψ₀) i j := by
@@ -46,9 +46,9 @@ theorem crossProduct_congr (u u' : S → ι) (w w' : S → κ) (ψ ψ' : Equiv.P
       crossProduct (proximity u' p) (proximity w' q) ψ' := by
   rw [equation10, equation10, h]
 
-/-- **Section 3.2** (`sec3.2-partitions`): the distribution of the index `Γ(ψ)` for a random permutation
-is its distribution for two random partitions of `S` that have the class sizes of `U` and `V`: every
-function `G` of the index has the same mean. -/
+/-- **Section 3.2** (`sec3.2-partitions`): the distribution of the index `Γ(ψ)` for a random
+permutation is its distribution for two random partitions of `S` that have the class sizes of `U`
+and `V`: every function `G` of the index has the same mean. -/
 theorem index_law (u : S → ι) (w : S → κ) (p : ι → ι → ℝ) (q : κ → κ → ℝ) (G : ℝ → ℝ) :
     nullMean u w (fun u' v' => G (crossProduct (proximity u' p) (proximity v' q) 1)) =
       𝔼 ψ : Equiv.Perm S, G (crossProduct (proximity u p) (proximity w q) ψ) := by
@@ -59,9 +59,8 @@ theorem index_law (u : S → ι) (w : S → κ) (p : ι → ι → ℝ) (q : κ 
 
 /-! ### Section 3.3: normalization of indices -/
 
-/-- **Section 3.3** (`sec3.3-mean`): the expectation of the index is
-`E(Γ(ψ)) = (∑ n_{i.} n_{i'.} p̄_{ii'} - ∑ n_{i.} p̄_{ii}) (∑ n_{.j} n_{.j'} q̄_{jj'} - ∑ n_{.j} q̄_{jj}) /
-(n (n - 1))`. -/
+/-- **Section 3.3** (`sec3.3-mean`): the expectation of the index is `E(Γ(ψ)) = (∑ n_{i.} n_{i'.}
+p̄_{ii'} - ∑ n_{i.} p̄_{ii}) (∑ n_{.j} n_{.j'} q̄_{jj'} - ∑ n_{.j} q̄_{jj}) / (n (n - 1))`. -/
 theorem expect_crossProduct (u : S → ι) (w : S → κ) (p : ι → ι → ℝ) (q : κ → κ → ℝ) :
     𝔼 ψ : Equiv.Perm S, crossProduct (proximity u p) (proximity w q) ψ =
       1 / ((Fintype.card S : ℝ) * (Fintype.card S - 1)) *
@@ -80,8 +79,8 @@ theorem expect_corrected {P Q : S → S → ℝ} (bound : ℝ) :
       (𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) = 0 := by
   simp only [corrected, ← expect_div, expect_sub_distrib, Fintype.expect_const, sub_self, zero_div]
 
-/-- **Section 3.3** (`sec3.3-normalized`): the general form of a normalized index, with the maximum of
-`Γ(ψ)` over the permutations, is at most 1, and its expectation is 0. -/
+/-- **Section 3.3** (`sec3.3-normalized`): the general form of a normalized index, with the maximum
+of `Γ(ψ)` over the permutations, is at most 1, and its expectation is 0. -/
 theorem normalized_max (P Q : S → S → ℝ) (ψ₀ : Equiv.Perm S) :
     corrected (crossProduct P Q ψ₀) (⨆ ψ : Equiv.Perm S, crossProduct P Q ψ)
       (𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) ≤ 1 := by
@@ -92,16 +91,17 @@ theorem normalized_max (P Q : S → S → ℝ) (ψ₀ : Equiv.Perm S) :
   rw [corrected]
   exact div_le_one_of_le₀ (by linarith [le_ciSup hb ψ₀]) (by linarith)
 
-/-- When small values of the index are to be keyed positively, the maximum is replaced by the minimum:
-`(E(Γ(ψ)) - Γ(ψ₀)) / (E(Γ(ψ)) - min Γ(ψ))`, which is the form (4) with the minimum in place of the
-maximum, and is at most 1. -/
+/-- **Section 3.3** (`sec3.3-normalized`): when small values of the index are to be keyed
+positively, the maximum is replaced by the minimum: `(E(Γ(ψ)) - Γ(ψ₀)) / (E(Γ(ψ)) - min Γ(ψ))`,
+which is the form (4) with the minimum in place of the maximum, and is at most 1. -/
 theorem normalized_min (P Q : S → S → ℝ) (ψ₀ : Equiv.Perm S) :
     ((𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) - crossProduct P Q ψ₀) /
         ((𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) - ⨅ ψ : Equiv.Perm S, crossProduct P Q ψ) =
       corrected (crossProduct P Q ψ₀) (⨅ ψ : Equiv.Perm S, crossProduct P Q ψ)
         (𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) ∧
     ((𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) - crossProduct P Q ψ₀) /
-        ((𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) - ⨅ ψ : Equiv.Perm S, crossProduct P Q ψ) ≤ 1 := by
+        ((𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) -
+          ⨅ ψ : Equiv.Perm S, crossProduct P Q ψ) ≤ 1 := by
   have hb : BddBelow (Set.range fun ψ : Equiv.Perm S => crossProduct P Q ψ) :=
     (Set.finite_range _).bddBelow
   have h : ⨅ ψ : Equiv.Perm S, crossProduct P Q ψ ≤ (𝔼 ψ : Equiv.Perm S, crossProduct P Q ψ) :=
@@ -145,9 +145,9 @@ theorem expect_relativeIndex [Nonempty S] (u : S → ι) (w : S → κ) (hu : �
     fun a b s c => by ring, h4]
   field_simp
 
-/-- **Section 3.1** (`eq12-bound`), the adjusted measure: (12) corrected for chance as an analogue of
-(5), with the bound `B = (1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j} (n_{.j} -
-1)))`, is `((12) - R C) / (B - R C)`. -/
+/-- **Section 3.1** (`eq12-bound`), the adjusted measure: (12) corrected for chance as an analogue
+of (5), with the bound `B = (1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j}
+(n_{.j} - 1)))`, is `((12) - R C) / (B - R C)`. -/
 theorem corrected_relativeIndex [Nonempty S] (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
     (hu : ∀ i, 2 ≤ classSize u i) (hw : ∀ j, 2 ≤ classSize w j) (B : ℝ) :
     corrected (relativeIndex u (w ∘ ψ₀)) B (𝔼 ψ : Equiv.Perm S, relativeIndex u (w ∘ ψ)) =
@@ -200,7 +200,8 @@ theorem sum_different (w : S → κ) :
     rw [sum_eq_add_sum_ne j, h0, mul_zero, zero_add, sum_congr rfl fun j' hj' => by
       rw [show different j j' = 1 from ite_eq_right (mem_filter.mp hj').2.symm, mul_one], ← mul_sum]
     congr 1
-    rw [eq_sub_iff_add_eq', ← sum_eq_add_sum_ne j fun j' => (classSize w j' : ℝ), sum_classSize_cast]
+    rw [eq_sub_iff_add_eq', ← sum_eq_add_sum_ne j fun j' => (classSize w j' : ℝ),
+      sum_classSize_cast]
   simp only [h, h0, mul_zero, sum_const_zero, sub_zero, mul_sub, sum_sub_distrib, ← sum_mul,
     sum_classSize_cast, sq]
 
@@ -232,7 +233,8 @@ theorem expect_equation16 (u : S → ι) (w : S → κ) (hu : Function.Surjectiv
 theorem expect_chiSquare (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → κ)
     (hu : Function.Surjective u) (hw : Function.Surjective w) :
     𝔼 ψ : Equiv.Perm S, chiSquare u (w ∘ ψ) =
-      Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) / (Fintype.card S - 1) := by
+      Fintype.card S * ((Fintype.card ι : ℝ) - 1) * (Fintype.card κ - 1) /
+        (Fintype.card S - 1) := by
   have : Nonempty S := Fintype.card_pos_iff.mp (by omega)
   have hn' : (2 : ℝ) ≤ Fintype.card S := by exact_mod_cast hn
   have h2 : (Fintype.card S : ℝ) - 1 ≠ 0 := by linarith
@@ -241,7 +243,7 @@ theorem expect_chiSquare (hn : 2 ≤ Fintype.card S) (u : S → ι) (w : S → �
   field_simp
   ring
 
-/-- The expectation of `τ_b` is `(R - 1) / (n - 1)`. -/
+/-- **Section 3.3** (`sec3.3-linear`): the expectation of `τ_b` is `(R - 1) / (n - 1)`. -/
 theorem expect_tauB (u : S → ι) (w : S → κ) (hu : Function.Surjective u) (hw : ∃ x y, w x ≠ w y) :
     𝔼 ψ : Equiv.Perm S, tauB u (w ∘ ψ) = ((Fintype.card ι : ℝ) - 1) / (Fintype.card S - 1) := by
   have h := ((sq_sub_sum_sq_pos_iff w).mpr hw).ne'
@@ -256,8 +258,8 @@ theorem expect_tauB (u : S → ι) (w : S → κ) (hu : Function.Surjective u) (
   field_simp
   ring
 
-/-- **Section 3.3** (`sec3.3-linear`): with the bound 0 on the minimum, the normalized index of (14) is
-`(χ² - E(χ²)) / (n (C - 1) - E(χ²))`, a linear transformation of the chi-square statistic. -/
+/-- **Section 3.3** (`sec3.3-linear`): with the bound 0 on the minimum, the normalized index of (14)
+is `(χ² - E(χ²)) / (n (C - 1) - E(χ²))`, a linear transformation of the chi-square statistic. -/
 theorem normalized_equation14 [Nonempty S] (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
     (hw : Function.Surjective w) :
     ((𝔼 ψ : Equiv.Perm S, crossProduct (proximity u (reciprocalWeight u))
@@ -276,11 +278,12 @@ theorem normalized_equation14 [Nonempty S] (u : S → ι) (w : S → κ) (ψ₀ 
   rw [mul_zero, zero_add] at h
   rw [h, corrected, ← neg_sub, ← neg_sub (0 : ℝ), neg_div_neg_eq]
 
-/-- With the bound 0 on the minimum, the normalized index of (16) is `(τ_b - E(τ_b)) / (1 - E(τ_b))`, a
-linear transformation of `τ_b`. -/
+/-- **Section 3.3** (`sec3.3-linear`): with the bound 0 on the minimum, the normalized index of (16)
+is `(τ_b - E(τ_b)) / (1 - E(τ_b))`, a linear transformation of `τ_b`. -/
 theorem normalized_equation16 (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)
     (hw : ∃ x y, w x ≠ w y) :
-    ((𝔼 ψ : Equiv.Perm S, crossProduct (proximity u (reciprocalWeight u)) (proximity w different) ψ) -
+    ((𝔼 ψ : Equiv.Perm S,
+        crossProduct (proximity u (reciprocalWeight u)) (proximity w different) ψ) -
         crossProduct (proximity u (reciprocalWeight u)) (proximity w different) ψ₀) /
       ((𝔼 ψ : Equiv.Perm S, crossProduct (proximity u (reciprocalWeight u))
           (proximity w different) ψ) - 0) =
