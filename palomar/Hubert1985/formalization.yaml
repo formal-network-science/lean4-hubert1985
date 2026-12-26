@@ -1,0 +1,308 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Hubert, Arabie 1985: comparing partitions"
+  description: >-
+    A Lean 4 formalization of Hubert and Arabie, "Comparing partitions" (Journal of Classification
+    2, 193-218, 1985), the paper of the adjusted Rand index. The index compares two partitions of a
+    finite set of objects by the pairs of objects that they place together or apart, corrected for
+    the agreement expected by chance.
+
+
+    Proved: the numbers of object pairs of the four types, from the contingency table of the two
+    partitions; the expectation of the Rand index when the partitions are random with given class
+    sizes; the adjusted Rand index as the Rand index corrected for chance, at most 1 and with the
+    expectation 0; the corrected indices of Wallace and of Fowlkes and Mallows; and that the
+    expected value of Morey and Agresti is too small, with the exact difference.
+
+
+    Proved for the general framework of the paper, the cross product of two proximity matrices: its
+    values for weighted object pairs, with the chi-square statistic and the statistic tau_b of
+    Goodman and Kruskal as special cases; the regression coefficients between the two matrices; the
+    generalized hypergeometric law of the table under a random permutation; and the expectations of
+    these indices.
+
+
+    Proved for the measure based on object triples: the difference between the numbers of concordant
+    and discordant triples, from the contingency table; its expectation 0; and its four bounds,
+    which give indices between -1 and 1 that are differences of probabilities.
+
+
+    One claim of the paper is false as printed. The index of concordant minus discordant triples,
+    divided by their sum, is not corrected for chance: its expectation is -1/3 for an example with
+    three objects, and it depends on the class sizes for four.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["stat.ME", "stat.ML", "cs.SI"]
+  msc2020: ["62H30", "62H17", "62H20", "05A18", "91C20"]
+
+sources:
+  - title: "Comparing partitions"
+    authors:
+      - "Lawrence Hubert"
+      - "Phipps Arabie"
+    id: "doi:10.1007/BF01908075"
+    type: "article"
+    location: "Journal of Classification 2, 193-218 (1985)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "A method for comparing two hierarchical clusterings"
+    authors:
+      - "E. B. Fowlkes"
+      - "C. L. Mallows"
+    id: "doi:10.1080/01621459.1983.10478008"
+    type: "article"
+    location: "Journal of the American Statistical Association 78, 553-569 (1983)"
+    relationship: "background"
+    note: >-
+      The generalized hypergeometric law of the table of two random partitions, and the moments of
+      its cells (Appendix, p. 568). The source states them without a proof; the proofs are the
+      formalization's own.
+  - title: "Order-dependent measures of correspondence for comparing proximity matrices and related structures"
+    authors:
+      - "Lawrence J. Hubert"
+      - "Reginald G. Golledge"
+      - "Carole M. Costanzo"
+      - "Nathan Gale"
+    type: "book-chapter"
+    location: "In P. Nijkamp and H. Leitner (eds.), Measuring the Unmeasurable, Martinus Nijhoff (1985)"
+    relationship: "background"
+    note: >-
+      The expectation 0 of the cross product of the order information of two matrices on object
+      triples, stated as the paper uses it and proved by the formalization's own argument. The
+      chapter was not read.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The mathematical claims of the paper are formalized and proved, those in running text included,
+    with the results that it takes from Fowlkes and Mallows and from Hubert, Golledge, Costanzo and
+    Gale. False as printed, with a counterexample proved: that the bound "concordant plus
+    discordant" leads to an index corrected for chance. Proved with a correction: the object pairs
+    of types (iii) and (iv) lead to the adjusted Rand index together, not one type alone; the
+    geometric means of two corrected indices are absolute values. With a condition that the paper
+    leaves implicit: classes of at least two objects for Eq. (12), nonempty classes for Eqs. (14)
+    and (15), and two classes for Eq. (17). Not formalized: the history of the index, the statements
+    on the difficulty of computation, the advice on tests of significance, the higher moments, which
+    are announced and not stated, and the analogies with measures of rank correlation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.335 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version
+        4.8.3: a main session that wrote the inventory, the statements, the proofs and the
+        documents, and sub-agents of the same model that checked the statements, the findings and
+        the report.
+      cost:
+        wall_time: "TODO"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code with Claude Opus 5.6 wrote the formalization and the
+    documents. No person has reviewed the proofs. See docs/Hubert1985/CREDITS.md in the repository
+    at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Statements: the corrections and the conditions listed under the scope. Readings: a partition is
+    the map that gives each object its class, from a finite type of labels, and a class may be empty
+    where the statement does not need it otherwise; the expectation of Section 2 is the average over
+    the pairs of partitions with the given class sizes, and that of Sections 3 and 4 the average
+    over the permutations of the objects, with a proof that the two agree for every function of the
+    contingency table; the cross product on object triples is a sum over distinct objects, which the
+    paper says for its Eq. (18) and omits in Section 4.1; a quotient by 0 is 0, as in Lean, so the
+    adjusted Rand index is 0 when both partitions have one class only, or both have classes of one
+    object only; a regression coefficient is the slope of a least-squares line. Proofs: they follow
+    the paper where it derives a claim. It states many claims without an argument, and their proofs
+    are the formalization's own. See docs/Hubert1985/REPORT.md, Sections 3 to 7.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent, first check: the statements and the docstrings against the printed paper"
+    - "Claude Opus 5.6 sub-agent, second check: the findings of the audit, and the literature"
+    - "Claude Opus 5.6 sub-agent, third check: the report, the README and the metadata"
+  notes: >-
+    Independent agents checked the statements against the pages of the paper and by enumeration on
+    small partitions, looked for claims without a statement and for docstrings that say more than
+    their theorem, and recomputed the report's numbers. No person has reviewed the work.
+
+alignment:
+  namespace: "Hubert1985Challenge"
+  statements:
+    - source: "Table 2 and Eq. (1)"
+      lean: "Hubert1985Challenge.table2"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the numbers of object pairs of the four types, of agreements and of disagreements, from the contingency table"
+    - source: "Section 2, Rand's index"
+      lean: "Hubert1985Challenge.rand_eq_probability"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "Rand's index is the probability of an agreement on a random pair of objects"
+    - source: "Eq. (2)"
+      lean: "Hubert1985Challenge.equation2"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expected number of object pairs placed together in both partitions, for random partitions with given class sizes"
+    - source: "Section 2.1, the cells"
+      lean: "Hubert1985Challenge.cell_means"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expected number of objects, and of object pairs, in a cell"
+    - source: "Eq. (3)"
+      lean: "Hubert1985Challenge.equation3"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expectation of Rand's index"
+    - source: "Eqs. (4) and (5)"
+      lean: "Hubert1985Challenge.equation5"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the adjusted Rand index is the Rand index corrected for chance; it is at most 1 and its expectation is 0"
+    - source: "Section 2.1, types (iii) and (iv)"
+      lean: "Hubert1985Challenge.corrected_reversed"
+      module: "Hubert1985.Challenge"
+      status: "proved, in a corrected form"
+      note: "the disagreements give (5); the pairs of type (iii) alone, or of type (iv) alone, give another denominator"
+    - source: "Eq. (7)"
+      lean: "Hubert1985Challenge.equation7"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expectation of the sum of the squares of the cells"
+    - source: "Section 2.2, Eqs. (6) and (7)"
+      lean: "Hubert1985Challenge.equation7_sub_equation6"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the value of Morey and Agresti is less than the expectation exactly when each partition has at least two classes, with the difference"
+    - source: "Table 3"
+      lean: "Hubert1985Challenge.table3"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "Rand's index 9/15, the adjusted measure 1/3 of Morey and Agresti, the expectation 8.2/15, the adjusted Rand index 2/17, and the values for the pairs of type (iii) alone and of type (iv) alone"
+    - source: "Eqs. (8) and (9)"
+      lean: "Hubert1985Challenge.equation9"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the cross product of the 0-1 matrices counts the ordered object pairs of type (i), and its value from the contingency table"
+    - source: "Section 3.0.2, the regression coefficients"
+      lean: "Hubert1985Challenge.regression_bQP"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the least-squares slope for the prediction of one 0-1 matrix from the other"
+    - source: "Eq. (10)"
+      lean: "Hubert1985Challenge.equation10"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the cross product of the weighted matrices, from the contingency table"
+    - source: "Eqs. (14) and (15)"
+      lean: "Hubert1985Challenge.equation15"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the chi-square statistic as a linear transformation of the cross product, for nonempty classes"
+    - source: "Eqs. (16) and (17)"
+      lean: "Hubert1985Challenge.equation17"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the Goodman-Kruskal statistic as a linear transformation of the cross product, when the second partition has at least two classes"
+    - source: "Section 3.2, the law of the table"
+      lean: "Hubert1985Challenge.table_law"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the generalized hypergeometric distribution, for a random permutation"
+    - source: "Section 3.2, the two null models"
+      lean: "Hubert1985Challenge.nullMean_eq_expect_perm"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "random partitions with given class sizes and random permutations give the table the same law"
+    - source: "Section 3.3, the expectation"
+      lean: "Hubert1985Challenge.expect_crossProduct"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expectation of the cross product of the weighted matrices"
+    - source: "Section 3.1, Eq. (12)"
+      lean: "Hubert1985Challenge.expect_equation12"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expectation of (12) is the number of cells, when every class has at least two objects"
+    - source: "Section 3.3, chi-square"
+      lean: "Hubert1985Challenge.expect_chiSquare"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expectation of the chi-square statistic, for nonempty classes"
+    - source: "Section 3.3, the Goodman-Kruskal statistic"
+      lean: "Hubert1985Challenge.expect_tauB"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "its expectation, for nonempty classes"
+    - source: "Eqs. (18) and (19)"
+      lean: "Hubert1985Challenge.equation19"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the difference of the numbers of concordant and discordant object triples"
+    - source: "Eq. (20)"
+      lean: "Hubert1985Challenge.equation20"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the form that compares with the numerator of the adjusted Rand index"
+    - source: "Section 4.1"
+      lean: "Hubert1985Challenge.expect_con_sub_dis"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the expectation of this difference is 0"
+    - source: "Section 4.2, the bounds (i) to (iv)"
+      lean: "Hubert1985Challenge.bounds"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "each is a bound on the absolute value of the difference of concordant and discordant triples"
+    - source: "Section 4.2, the values of the bounds"
+      lean: "Hubert1985Challenge.bounds_ii_iii"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the bounds (ii) and (iii) from the contingency table"
+    - source: "Section 4.2, the indices"
+      lean: "Hubert1985Challenge.abs_index_le_one"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the four indices are between -1 and 1"
+    - source: "Section 4.2, probabilities"
+      lean: "Hubert1985Challenge.index_eq_probability"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the four indices are differences of probabilities, conditional ones for the bounds (ii) to (iv), of a concordant and of a discordant triple"
+    - source: "Section 4.2, regression"
+      lean: "Hubert1985Challenge.regression_iii"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the index with the bound (iii) is a regression coefficient"
+    - source: "Section 4.2, the bound (i)"
+      lean: "Hubert1985Challenge.index_i_lt_one"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the index with the bound (i) is less than 1 for all partitions of at least three objects"
+    - source: "Section 4.2, correction for chance"
+      lean: "Hubert1985Challenge.expect_index"
+      module: "Hubert1985.Challenge"
+      status: "proved"
+      note: "the indices with the bounds (i), (iii) and (iv) have the expectation 0"
+    - source: "Section 4.2, the bound (ii)"
+      lean: "Hubert1985Challenge.expect_index_ii"
+      module: "Hubert1985.Challenge"
+      status: "proved, a counterexample"
+      note: "the index with the bound (ii) is not corrected for chance: its expectation is -1/3 for an example with three objects, and depends on the class sizes for four (E5 in the report)"
