@@ -191,7 +191,7 @@ add.
   paper. [`nullMean_eq_expect_perm`](../../Hubert1985/RandIndex/NullModel.lean#L36) proves that both give each function of the table the same mean, and
   [`table_law`](../../Hubert1985/MatrixComparison/Normalization.lean#L34) that the table has the generalized hypergeometric distribution.
 - The rows of the matrix `Q` have their own class labels `w`, and the permutation `ψ₀` of Section 3.0.1
-  matches them to the rows of `P`, so that `V` is `w ∘ ψ₀`. [`exists_matching`](../../Hubert1985/MatrixComparison/CrossProduct.lean#L28) gives such a permutation for
+  matches them to the rows of `P`, so that `V` is `w ∘ ψ₀`. [`exists_matching`](../../Hubert1985/MatrixComparison/CrossProduct.lean#L29) gives such a permutation for
   each `V` with the class sizes of `w`.
 - A raw index "corrected for chance" has a constant expectation over the partitions with given class sizes,
   whatever the sizes. That Section 2's indices are not is proved with an example of two pairs of sizes.
@@ -229,7 +229,7 @@ them.
 | Eq. (2), the mean of `T` | [`equation2`](../../Hubert1985/RandIndex/Chance.lean#L48) | Fowlkes and Mallows, `mean_T` |
 | The expectations of a cell | [`cell_mean`](../../Hubert1985/RandIndex/Chance.lean#L63), [`equation2_cell`](../../Hubert1985/RandIndex/Chance.lean#L70) | Fowlkes and Mallows, `factorial_moment` |
 | Eqs. (3) to (7), Table 3 | [`equation3`](../../Hubert1985/RandIndex/Chance.lean#L84), [`equation5`](../../Hubert1985/RandIndex/Chance.lean#L140), [`equation7`](../../Hubert1985/RandIndex/MoreyAgresti.lean#L39) | Fowlkes and Mallows, `mean_T` |
-| Eqs. (8) to (17) | [`equation9`](../../Hubert1985/MatrixComparison/CrossProduct.lean#L173) to [`equation17`](../../Hubert1985/MatrixComparison/ChiSquare.lean#L310) | none |
+| Eqs. (8) to (17) | [`equation9`](../../Hubert1985/MatrixComparison/CrossProduct.lean#L174) to [`equation17`](../../Hubert1985/MatrixComparison/ChiSquare.lean#L310) | none |
 | Section 3.0.2, regression coefficients corrected for chance | [`bQP_eq_corrected`](../../Hubert1985/MatrixComparison/Regression.lean#L175), [`nullMean_bQP`](../../Hubert1985/MatrixComparison/Regression.lean#L234) | Fowlkes and Mallows, `mean_T` |
 | Section 3.2, the law of the table | [`table_law`](../../Hubert1985/MatrixComparison/Normalization.lean#L34) | Fowlkes and Mallows, `hypergeometric_law` |
 | Section 3.3, the expectations | [`expect_crossProduct`](../../Hubert1985/MatrixComparison/Normalization.lean#L64), [`expect_chiSquare`](../../Hubert1985/MatrixComparison/Normalization.lean#L241), [`expect_tauB`](../../Hubert1985/MatrixComparison/Normalization.lean#L265) | none |
@@ -440,8 +440,10 @@ Rocq is incomplete. Related ones, none of which was used:
 - The adjusted mutual information of Vinh, Epps and Bailey uses the same null model: [`table_law`](../../Hubert1985/MatrixComparison/Normalization.lean#L34) and [`nullMean`](../../palomar/Hubert1985/Challenge.lean#L171) apply to
   it.
 - [`Hubert1985/Basic/`](../../Hubert1985/Basic) holds averages over the permutations of a finite type
-  (`GroupTheory/PermExpect`), the number of maps with fibres of given sizes (`Combinatorics/FiberCount`),
+  (`GroupTheory/PermExpect`) and over the maps with fibres of given sizes (`Combinatorics/FiberCount`),
   probabilities of a uniform choice (`Probability/UniformOn`) and least-squares lines (`Statistics/LeastSquares`). They
-  depend on Mathlib only and belong there, or in the root library once a second repository of the collection uses them.
+  belong in Mathlib, or in the root library once a second repository of the collection uses them. The number of maps
+  with fibres of given sizes is in the root library, lean4-netsci
+  (`NetworkScience/ForMathlib/Combinatorics/ClassCount.lean`).
 - [`Hubert1985/External/FowlkesMallows1983/`](../../Hubert1985/External/FowlkesMallows1983) holds the law of the contingency
   table of two random partitions and its factorial moments, for other work on the comparison of partitions.

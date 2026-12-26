@@ -44,7 +44,7 @@ with their definitions, among them [`cell`](palomar/Hubert1985/Challenge.lean#L1
 | Eq. (3) | [`equation3`](Hubert1985/RandIndex/Chance.lean#L84) | the expectation of the Rand index `A / N` |
 | Eqs. (4), (5) | [`equation5`](Hubert1985/RandIndex/Chance.lean#L140), [`adjustedRand_le_one`](Hubert1985/RandIndex/Chance.lean#L253), [`nullMean_adjustedRand`](Hubert1985/RandIndex/Chance.lean#L266) | the adjusted Rand index is the Rand index corrected for chance; it is at most 1, and its expectation is 0 |
 | Section 2.2 | [`equation7`](Hubert1985/RandIndex/MoreyAgresti.lean#L39), [`equation7_sub_equation6`](Hubert1985/RandIndex/MoreyAgresti.lean#L57) | the expectation of `∑ n_{ij}²`, and its difference from the value of Morey and Agresti |
-| Eq. (10) | [`equation10`](Hubert1985/MatrixComparison/CrossProduct.lean#L82) | the cross product of two weighted matrices, from the cells |
+| Eq. (10) | [`equation10`](Hubert1985/MatrixComparison/CrossProduct.lean#L83) | the cross product of two weighted matrices, from the cells |
 | Section 3.0.2 | [`regression_bQP`](Hubert1985/MatrixComparison/Regression.lean#L133), [`bQP_eq_corrected`](Hubert1985/MatrixComparison/Regression.lean#L175) | the regression coefficients between the 0-1 matrices are indices corrected for chance |
 | Eqs. (15), (17) | [`equation15`](Hubert1985/MatrixComparison/ChiSquare.lean#L264), [`equation17`](Hubert1985/MatrixComparison/ChiSquare.lean#L310) | the chi-square statistic and `τ_b` are linear transformations of cross products |
 | Section 3.2 | [`table_law`](Hubert1985/MatrixComparison/Normalization.lean#L34), [`nullMean_eq_expect_perm`](Hubert1985/RandIndex/NullModel.lean#L36) | a random permutation gives the table the generalized hypergeometric distribution, like two random partitions |
@@ -80,7 +80,8 @@ follow the arguments that the paper gives, with differences in detail (its Secti
 
 - [Mathlib](https://github.com/leanprover-community/mathlib4).
 - [NetworkScience](https://github.com/formal-network-science/lean4-netsci), the root library of the
-  collection: the sizes of the blocks of a partition.
+  collection: the sizes of the blocks of a partition, and the number of maps with fibres of given
+  sizes.
 - [NetSciCommunityDetection](https://github.com/formal-network-science/lean4-netsci-community-detection), the
   library of the hub. The proofs use nothing from it.
 
@@ -108,7 +109,7 @@ lake env lake comparator --config=palomar/Hubert1985/comparator.json
 | Directory | Content |
 | --- | --- |
 | [`Hubert1985/`](Hubert1985) | the library: `Defs.lean`, then `RandIndex/` (Section 2), `MatrixComparison/` (Section 3) and `ObjectTriples/` (Section 4) |
-| [`Hubert1985/Basic/`](Hubert1985/Basic) | general mathematics: averages over permutations, maps with fibres of given sizes, uniform probabilities, least-squares lines |
+| [`Hubert1985/Basic/`](Hubert1985/Basic) | general mathematics: averages over permutations and over the maps with fibres of given sizes, uniform probabilities, least-squares lines |
 | [`Hubert1985/External/`](Hubert1985/External) | the results the paper cites, one directory per source |
 | [`palomar/Hubert1985/`](palomar/Hubert1985) | the Challenge, the Solution and the metadata |
 | [`docs/Hubert1985/`](docs/Hubert1985) | the audit report, the credits, the routes of the paper's proofs |
