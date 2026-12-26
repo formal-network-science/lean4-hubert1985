@@ -149,8 +149,8 @@ theorem expect_relativeIndex (u : S → ι) (w : S → κ) (hu : ∀ i, 2 ≤ cl
     fun a b s c => by ring, h4]
   field_simp
 
-/-- **Section 3.1** (`eq12-bound`), the adjusted measure: (12) corrected for chance as an analogue
-of (5) is `((12) - R C) / (B - R C)`, for every bound `B` on (12). The bound of the paper,
+/-- **Section 3.1** (`eq12-adjusted`), the adjusted measure: (12) corrected for chance as an
+analogue of (5) is `((12) - R C) / (B - R C)`, for every bound `B` on (12). The bound of the paper,
 `(1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} - 1)) + ∑ n (n - 1) / (n_{.j} (n_{.j} - 1)))`, is that of
 `relativeIndex_le`. -/
 theorem corrected_relativeIndex (u : S → ι) (w : S → κ) (ψ₀ : Equiv.Perm S)

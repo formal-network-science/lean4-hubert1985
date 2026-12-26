@@ -89,7 +89,8 @@ theorem sum_mul_sub_one_le {α : Type*} [Fintype α] (c : α → ℕ) {m : ℕ} 
 omit [DecidableEq S] in
 /-- **Section 3.1** (`eq12-bound`): an upper bound on (12), `(1/2) (∑ n (n - 1) / (n_{i.} (n_{i.} -
 1)) + ∑ n (n - 1) / (n_{.j} (n_{.j} - 1)))`. The paper's quotients need two objects in every class;
-a class with one object has the quotient 0 here, on both sides. -/
+a class with one object has the quotient 0 here, on both sides. The paper gives no argument; the
+proof bounds each cell by `2 x y ≤ x² + y²` and sums over the rows and the columns. -/
 theorem relativeIndex_le (u : S → ι) (v : S → κ) :
     relativeIndex u v ≤ 1 / 2 *
       (∑ i, (Fintype.card S : ℝ) * (Fintype.card S - 1) / (classSize u i * (classSize u i - 1)) +

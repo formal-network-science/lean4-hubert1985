@@ -5,7 +5,8 @@
 L. J. Hubert, R. G. Golledge, C. M. Costanzo, N. Gale, *Order-dependent measures of correspondence for
 comparing proximity matrices and related structures*, in *Measuring the Unmeasurable*, eds. P. Nijkamp
 and H. Leitner, Martinus Nijhoff, The Hague (1985), as Hubert and Arabie cite it. The chapter was not
-read: the statement is the one that the paper uses.
+read: the statement is the one that the paper uses, over triples of distinct objects, a condition that
+the paper omits on p. 215, and for all matrices.
 
 ## Statement
 

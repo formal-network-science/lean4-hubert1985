@@ -6,8 +6,9 @@
 # label is in the docstrings of its Lean results.
 # proved is 1 when the paper derives the claim from others, or names its source; the row then lists
 # them. It is 0 when the paper states the claim without an argument. A row lists the results on whose
-# truth the claim rests, not the equations whose form alone it uses, such as (6), which is false, or
-# (21), which writes out the numerator of (5).
+# truth the claim rests, not the equations whose form alone it uses, such as (6), which is false,
+# (20), which the comparison of a cell with its expectation rewrites (sec4-cells), or (21), which
+# writes out the numerator of (5).
 # Environments: `cited` is a result that the paper takes from its references; `correction` is a claim
 # that is false as printed, or true only in part, with the Lean results that show it.
 fm1983:law	cited	0	
@@ -24,8 +25,8 @@ sec2-fm	claim	0
 sec2-uncorrected	claim	0	
 sec2-bounds	correction	0	
 eq2	equation	1	fm1983:moments
-cell-mean	claim	1	fm1983:moments
-eq2-cell	claim	1	fm1983:moments
+cell-mean	claim	0	
+eq2-cell	claim	0	
 eq3	equation	1	eq1,eq2
 eq4	equation	0	
 eq5	equation	1	eq1,eq3,eq4
@@ -34,7 +35,7 @@ eq4-reversed	correction	1	eq4-invariant,eq5
 sec2.1-bounds	claim	0	
 sec2.1-wallace	claim	1	eq2,eq4-invariant
 sec2.1-fm	claim	1	eq2,eq4-invariant,sec2.1-wallace
-eq6	correction	1	cell-mean
+eq6	equation	1	cell-mean
 eq7	equation	1	eq2
 eq7-eq6	claim	1	eq7
 underadjustment	claim	1	eq1,eq5,eq7-eq6
@@ -42,14 +43,16 @@ table3	table	1	eq1,eq3,eq5
 psi0	claim	0	
 eq8-9	equation	1	eq10
 bQP	claim	0	
-bQP-corrected	claim	1	eq2,eq4
+bQP-bounds	claim	0	
+bQP-corrected	claim	1	eq2,eq4,bQP-bounds
 correlation	claim	1	bQP,sec2.1-wallace
 eq10	equation	0	
 eq11	equation	1	eq10
 cell-ordered	claim	1	eq2-cell
 eq12	equation	1	eq11
 eq12-mean	claim	1	eq12,sec3.3-mean
-eq12-bound	claim	1	eq12-mean
+eq12-bound	claim	0	
+eq12-adjusted	claim	1	eq12-mean
 eq13	equation	1	eq10
 eq14	equation	1	eq13
 eq15	equation	1	eq14

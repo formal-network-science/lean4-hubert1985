@@ -18,7 +18,10 @@ objects has the generalized hypergeometric distribution, `m_{ij}` has the factor
   the given cluster sizes has the law of the matrix of the clusterings `f` and `g ∘ ψ`, for a random
   permutation `ψ` of the objects.
 * `External.FowlkesMallows1983.hypergeometric_law`: the probability of each matrix.
-* `External.FowlkesMallows1983.factorial_moment` and `External.FowlkesMallows1983.mean_T`. -/
+* `External.FowlkesMallows1983.factorial_moment` and `External.FowlkesMallows1983.mean_T`.
+
+The source states the law and the factorial moments without a proof; their proofs here are the
+formalization's own. The mean of `T` follows from the factorial moments, as in the source. -/
 
 @[expose] public section
 

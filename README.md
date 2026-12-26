@@ -15,15 +15,16 @@ random with the given class sizes. The result is the adjusted Rand index. The pa
 family, the cross products of two proximity matrices, and proposes a measure based on triples of objects.
 
 The mathematical claims of the paper are stated and proved, those in running text included, with the results
-that it cites. Nothing is assumed. One claim is false as printed, and is replaced by a counterexample: one of
-the four normalizations of the measure on triples is not corrected for chance (E5 below).
+that it cites. One claim is false, with no condition or reading that repairs it, and is replaced by a
+counterexample: one of the four normalizations of the measure on triples is not corrected for chance (E5
+below).
 
 ## Status
 
 | Part of the paper | Formalization |
 | --- | --- |
 | Section 2: the four types of object pairs, Tables 1 and 2, Eq. (1), the raw indices | proved; the raw indices do lie within fixed bounds (E1) |
-| Section 2.1: corrections for chance, Eqs. (2) to (5) | proved; the pairs of types (iii) and (iv) lead to the adjusted Rand index together, not each alone (E2) |
+| Section 2.1: corrections for chance, Eqs. (2) to (5) | proved; the pairs of types (iii) and (iv) lead to the adjusted Rand index when they are taken together (E2) |
 | Section 2.2: the correction of Morey and Agresti, Eqs. (6) and (7), Table 3 | proved |
 | Sections 3 and 3.1: proximity matrices, regression, chi-square and `τ_b`, Eqs. (8) to (17) | proved, for class sizes with which the weights are defined |
 | Sections 3.2 and 3.3: the random permutation, expectations, normalization | proved |
@@ -45,7 +46,7 @@ with their definitions, among them [`cell`](palomar/Hubert1985/Challenge.lean#L1
 | Section 2.2 | [`equation7`](Hubert1985/RandIndex/MoreyAgresti.lean#L39), [`equation7_sub_equation6`](Hubert1985/RandIndex/MoreyAgresti.lean#L57) | the expectation of `∑ n_{ij}²`, and its difference from the value of Morey and Agresti |
 | Eq. (10) | [`equation10`](Hubert1985/MatrixComparison/CrossProduct.lean#L82) | the cross product of two weighted matrices, from the cells |
 | Section 3.0.2 | [`regression_bQP`](Hubert1985/MatrixComparison/Regression.lean#L133), [`bQP_eq_corrected`](Hubert1985/MatrixComparison/Regression.lean#L175) | the regression coefficients between the 0-1 matrices are indices corrected for chance |
-| Eqs. (15), (17) | [`equation15`](Hubert1985/MatrixComparison/ChiSquare.lean#L263), [`equation17`](Hubert1985/MatrixComparison/ChiSquare.lean#L309) | the chi-square statistic and `τ_b` are linear transformations of cross products |
+| Eqs. (15), (17) | [`equation15`](Hubert1985/MatrixComparison/ChiSquare.lean#L264), [`equation17`](Hubert1985/MatrixComparison/ChiSquare.lean#L310) | the chi-square statistic and `τ_b` are linear transformations of cross products |
 | Section 3.2 | [`table_law`](Hubert1985/MatrixComparison/Normalization.lean#L34), [`nullMean_eq_expect_perm`](Hubert1985/RandIndex/NullModel.lean#L36) | a random permutation gives the table the generalized hypergeometric distribution, like two random partitions |
 | Section 3.3 | [`expect_crossProduct`](Hubert1985/MatrixComparison/Normalization.lean#L64), [`expect_chiSquare`](Hubert1985/MatrixComparison/Normalization.lean#L241), [`expect_tauB`](Hubert1985/MatrixComparison/Normalization.lean#L265) | the expectations of the cross product, of chi-square and of `τ_b` |
 | Eqs. (18) to (20) | [`equation18`](Hubert1985/ObjectTriples/Counts.lean#L98), [`equation19`](Hubert1985/ObjectTriples/Counts.lean#L276), [`equation20`](Hubert1985/ObjectTriples/Counts.lean#L403) | concordant minus discordant triples, `Con - Dis`, from the cells |
@@ -57,13 +58,13 @@ with their definitions, among them [`cell`](palomar/Hubert1985/Challenge.lean#L1
 | | Finding |
 | --- | --- |
 | E5 | `(Con - Dis) / (Con + Dis)` is not corrected for chance: its expectation is `-1/3` for three objects with the class sizes `(2, 1)` in both partitions, and it depends on the class sizes |
-| E2 | the numbers of pairs of type (iii) alone, or of type (iv) alone, lead to `1/6` and `1/11` for the paper's example, where the adjusted Rand index is `2/17` |
+| E2 | "type (iii) or (iv) object pairs" has to mean the pairs of both types: those of type (iii) alone, or of type (iv) alone, lead to `1/6` and `1/11` for the paper's example, where the adjusted Rand index is `2/17` |
 | E3 | the geometric mean of two corrected indices, which the paper identifies with the correlation, is its absolute value: it loses the sign |
 | E4 | the measure on triples, printed as a sum over all triples in Section 4.1, has to be over distinct objects |
 | E1 | the raw indices do lie within fixed bounds; the class sizes decide whether the bounds are reached |
 
 The full list, with the evidence, is in [`REPORT.md`](docs/Hubert1985/REPORT.md), Sections 3 to 5. The proofs
-follow the arguments that the paper gives (its Section 7).
+follow the arguments that the paper gives, with differences in detail (its Section 7).
 
 ## Trust
 
@@ -72,8 +73,8 @@ follow the arguments that the paper gives (its Section 7).
   declaration of the library.
 - [`scripts/route_check.py`](scripts/route_check.py) compares the results that each proof uses with those that the paper's argument
   uses.
-- Agents independent of the writer checked the statements, the findings and the report against the pages of
-  the paper. No person has reviewed the proofs.
+- Agents independent of the writer checked the statements, the proofs, the findings and the report against the
+  pages of the paper. No person has reviewed the proofs.
 
 ## Dependencies
 

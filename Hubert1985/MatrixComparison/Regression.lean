@@ -189,7 +189,7 @@ theorem bPQ_eq_corrected (u : S → ι) (v : S → κ) :
   ring
 
 omit [DecidableEq S] in
-/-- **Section 3.0.2** (`bQP-corrected`): `P (1 + (Q - P) / N)` is a bound on the number of object
+/-- **Section 3.0.2** (`bQP-bounds`): `P (1 + (Q - P) / N)` is a bound on the number of object
 pairs of type (i). -/
 theorem withinBoth_le_bQP_bound (u : S → ι) (v : S → κ) :
     withinBoth u v ≤ within u * (1 + (within v - within u) / numPairs S) := by
@@ -207,7 +207,7 @@ theorem withinBoth_le_bQP_bound (u : S → ι) (v : S → κ) :
     · nlinarith [mul_nonneg (sub_nonneg.mpr h5) (sub_nonneg.mpr h3)]
 
 omit [DecidableEq S] in
-/-- **Section 3.0.2** (`bQP-corrected`): `Q (1 + (P - Q) / N)` is a bound on the number of object
+/-- **Section 3.0.2** (`bQP-bounds`): `Q (1 + (P - Q) / N)` is a bound on the number of object
 pairs of type (i). -/
 theorem withinBoth_le_bPQ_bound (u : S → ι) (v : S → κ) :
     withinBoth u v ≤ within v * (1 + (within u - within v) / numPairs S) := by

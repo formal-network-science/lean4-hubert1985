@@ -10,8 +10,10 @@ for comparing proximity matrices and related structures, in Measuring the Unmeas
 P. Nijkamp and H. Leitner, Martinus Nijhoff, The Hague (1985).
 
 Hubert and Arabie cite it (p. 215) for the expectation 0 of `Λ(ψ)`, for a random permutation `ψ`.
-The statement is the one that they use, for arbitrary proximity matrices. The proof exchanges the
-last two objects of a triple, which changes the sign of its order information. -/
+The chapter was not read. The statement is the one that they use, over triples of distinct objects,
+a condition that they omit on p. 215, and for arbitrary proximity matrices. The proof is the
+formalization's own: it exchanges the last two objects of a triple, which changes the sign of its
+order information. -/
 
 @[expose] public section
 

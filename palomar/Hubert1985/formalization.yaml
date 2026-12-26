@@ -14,7 +14,8 @@ project:
     partitions; the expectation of the Rand index when the partitions are random with given class
     sizes; the adjusted Rand index as the Rand index corrected for chance, at most 1 and with the
     expectation 0; the corrected indices of Wallace and of Fowlkes and Mallows; and that the
-    expected value of Morey and Agresti is too small, with the exact difference.
+    expected value of Morey and Agresti is too small when each partition has at least two classes,
+    with the exact difference.
 
 
     Proved for the general framework of the paper, the cross product of two proximity matrices: its
@@ -29,9 +30,10 @@ project:
     which give indices between -1 and 1 that are differences of probabilities.
 
 
-    One claim of the paper is false as printed. The index of concordant minus discordant triples,
-    divided by their sum, is not corrected for chance: its expectation is -1/3 for an example with
-    three objects, and it depends on the class sizes for four.
+    One claim of the paper is false, with no condition or reading that repairs it. The index of
+    concordant minus discordant triples, divided by their sum, is not corrected for chance: its
+    expectation is -1/3 for an example with three objects, and it depends on the class sizes for
+    four.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -86,12 +88,14 @@ status:
     with the results that it takes from Fowlkes and Mallows and from Hubert, Golledge, Costanzo and
     Gale. False as printed, with a counterexample proved: that the bound "concordant plus
     discordant" leads to an index corrected for chance. Proved with a correction: the object pairs
-    of types (iii) and (iv) lead to the adjusted Rand index together, not one type alone; the
-    geometric means of two corrected indices are absolute values. With a condition that the paper
-    leaves implicit: classes of at least two objects for Eq. (12), nonempty classes for Eqs. (14)
-    and (15), and two classes for Eq. (17). Not formalized: the history of the index, the statements
-    on the difficulty of computation, the advice on tests of significance, the higher moments, which
-    are announced and not stated, and the analogies with measures of rank correlation.
+    of types (iii) and (iv) lead to the adjusted Rand index when they are taken together; the raw
+    indices lie within fixed bounds; the geometric means of two corrected indices are absolute
+    values. With a condition that the paper leaves implicit: classes of at least two objects for Eq.
+    (12), nonempty classes for Eqs. (14) and (15), and two classes for Eq. (17) and the expectation
+    of tau_b. Not formalized: the history of the index, the statements on the difficulty of
+    computation, the advice on tests of significance, the higher moments, which are announced and
+    not stated, and the analogies with measures of rank correlation, except the statistic of
+    Fisher's exact test and the generalized correlation coefficient.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -99,13 +103,14 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["claude-opus-5-6"]
-      framework: "Claude Code 2.1.335 (VS Code extension)"
+      models: ["claude-opus-5-6", "claude-haiku-5-5"]
+      framework: "Claude Code 2.1.358 (VS Code extension)"
       tool_setup: >-
         The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version
         4.8.3: a main session that wrote the inventory, the statements, the proofs and the
-        documents, and sub-agents of the same model that checked the statements, the findings and
-        the report.
+        documents, and sub-agents of the same model that checked the statements, the proofs, the
+        findings, the literature and the report. A sub-agent with Claude Haiku 5.5 read web pages
+        for the account of the literature.
       cost:
         wall_time: "TODO"
         spend_usd: "not tracked"
@@ -129,8 +134,12 @@ fidelity:
     paper says for its Eq. (18) and omits in Section 4.1; a quotient by 0 is 0, as in Lean, so the
     adjusted Rand index is 0 when both partitions have one class only, or both have classes of one
     object only; a regression coefficient is the slope of a least-squares line. Proofs: they follow
-    the paper where it derives a claim. It states many claims without an argument, and their proofs
-    are the formalization's own. See docs/Hubert1985/REPORT.md, Sections 3 to 7.
+    the paper where it derives a claim, with differences in detail for three of its remarks: the
+    exact threshold for the sign of the contribution of a cell to the triple index, in place of an
+    approximation; the triples that keep the index with the bound (i) below 1; and the example that
+    shows that the correction of Morey and Agresti can be far off. It states many claims without an
+    argument, and their proofs are the formalization's own. See docs/Hubert1985/REPORT.md, Sections
+    3 to 7.
 
 review:
   status: "agent-reviewed"
@@ -138,6 +147,7 @@ review:
     - "Claude Opus 5.6 sub-agent, first check: the statements and the docstrings against the printed paper"
     - "Claude Opus 5.6 sub-agent, second check: the findings of the audit, and the literature"
     - "Claude Opus 5.6 sub-agent, third check: the report, the README and the metadata"
+    - "Claude Opus 5.6 sub-agent, fourth check: the proofs against the arguments of the paper"
   notes: >-
     Independent agents checked the statements against the pages of the paper and by enumeration on
     small partitions, looked for claims without a statement and for docstrings that say more than
@@ -205,7 +215,7 @@ alignment:
       lean: "Hubert1985Challenge.regression_bQP"
       module: "Hubert1985.Challenge"
       status: "proved"
-      note: "the least-squares slope for the prediction of one 0-1 matrix from the other"
+      note: "the least-squares slope for the prediction of one 0-1 matrix from the other, when the entries of the first are not all equal"
     - source: "Eq. (10)"
       lean: "Hubert1985Challenge.equation10"
       module: "Hubert1985.Challenge"
@@ -250,7 +260,7 @@ alignment:
       lean: "Hubert1985Challenge.expect_tauB"
       module: "Hubert1985.Challenge"
       status: "proved"
-      note: "its expectation, for nonempty classes"
+      note: "its expectation, when the first partition has no empty class and the second at least two classes"
     - source: "Eqs. (18) and (19)"
       lean: "Hubert1985Challenge.equation19"
       module: "Hubert1985.Challenge"
@@ -290,7 +300,7 @@ alignment:
       lean: "Hubert1985Challenge.regression_iii"
       module: "Hubert1985.Challenge"
       status: "proved"
-      note: "the index with the bound (iii) is a regression coefficient"
+      note: "the index with the bound (iii) is a regression coefficient, when the first matrix does not tie all triples"
     - source: "Section 4.2, the bound (i)"
       lean: "Hubert1985Challenge.index_i_lt_one"
       module: "Hubert1985.Challenge"
