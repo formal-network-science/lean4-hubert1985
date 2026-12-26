@@ -5,9 +5,9 @@ public import Hubert1985.RandIndex.PairTypes
 
 /-! # The null model
 
-Section 2.1 picks the two partitions at random, subject to having the class sizes of `U` and `V`, and
-Section 3.2 picks a permutation of the objects at random. Both give the contingency table the same
-law (`nullMean_eq_expect_perm`), the one of Fowlkes and Mallows (1983). -/
+Section 2.1 picks the two partitions at random, subject to having the class sizes of `U` and `V`,
+and Section 3.2 picks a permutation of the objects at random. Both give the contingency table the
+same law (`nullMean_eq_expect_perm`), the one of Fowlkes and Mallows (1983). -/
 
 @[expose] public section
 

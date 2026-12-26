@@ -131,7 +131,8 @@ theorem equation6_le_equation7 (u : S → ι) (v : S → κ) :
     · simp [h]
     · have : (1 : ℝ) ≤ Fintype.card S := by exact_mod_cast h
       exact mul_nonneg (sq_nonneg _) (by linarith)
-  exact mul_nonneg (div_nonneg zero_le_one h) (mul_nonneg (sq_sub_sum_sq_nonneg u) (sq_sub_sum_sq_nonneg v))
+  exact mul_nonneg (div_nonneg zero_le_one h)
+    (mul_nonneg (sq_sub_sum_sq_nonneg u) (sq_sub_sum_sq_nonneg v))
 
 /-- **Section 2.2** (`eq7-eq6`): (7) is larger than (6), and hence the assertion (6) is false,
 exactly when each of the two partitions has at least two classes. -/
